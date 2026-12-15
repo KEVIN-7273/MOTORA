@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOTORA site flowchart</title>
+<meta name="claude:search" content="Site map flowchart for MOTORA, an online auto spare parts shop. It shows the guest and signed-in headers, the five main pages with their sections, and the part detail page. A block diagram or site map in the style of a web project plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121416);--ink:light-dark(#16181b,#eef0f2);--mute:light-dark(#5b636d,#a3abb5);
+--red:#c8102e;--steel:light-dark(#2f4a63,#46698b);--yel:#f5b700;
+--sec:light-dark(#eef0f2,#22262b);--secl:light-dark(#c9ced4,#3a4047);
+--foot:light-dark(#d3dae2,#2e3945);--line:light-dark(#8b939c,#6c757f);--band:light-dark(#16181b,#0a0b0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;border-bottom:6px solid var(--red)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header .wrap{padding-block:28px 24px;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(34px,5vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+h1 span{color:var(--yel)}
+header p{margin:6px 0 0;max-width:62ch;color:#c9ced4}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips b{font-weight:600;font-size:14px;background:var(--yel);color:#16181b;border-radius:6px;padding:4px 10px}
+figure{margin:0;padding:24px 0 8px}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:980px;height:auto}
+figcaption{color:var(--mute);font-size:14px;margin-top:10px}
+h2{font:700 30px/1.1 "Barlow Condensed",sans-serif;margin:36px 0 14px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--secl);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;background:var(--yel);color:#16181b;border-radius:4px;padding:0 6px;margin-left:6px}
+.next{background:var(--sec);border-left:6px solid var(--red);padding:16px 20px;margin:32px 0 48px}
+.next p{margin:0}
+/* svg */
+.t{font:600 13px Barlow,sans-serif;fill:var(--ink)}
+.s{font:400 12px Barlow,sans-serif;fill:var(--mute)}
+.w{fill:#fff}.d{fill:#16181b}
+.root{fill:var(--ink)}.root+text,.inv{fill:var(--bg)}
+.head{fill:var(--steel)}.page{fill:var(--red)}
+.act{fill:var(--bg);stroke:var(--ink);stroke-width:1.2}
+.sec{fill:var(--sec);stroke:var(--secl)}
+.foot{fill:var(--foot)}
+.det{fill:var(--yel)}
+.new{stroke:var(--yel);stroke-width:2.5}
+.ln{fill:none;stroke:var(--line);stroke-width:1.4}
+.dash{fill:none;stroke:var(--red);stroke-width:1.4;stroke-dasharray:5 4}
+.ntag{fill:var(--yel)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header><div class="wrap">
+  <div>
+    <h1>MOTORA <span>auto parts</span>: site flowchart</h1>
+    <p>Site map of the online spare parts store: what guests and signed-in customers see, the five main pages and how they lead to a part's detail page.</p>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <figure>
+    <div class="scroll"><svg id="fc" role="img" aria-label="MOTORA site map: guest and signed-in headers lead to Home, Products, Orders, My page and Help; popular parts, new arrivals and the parts grid open the Part detail page."></svg></div>
+    <figcaption>Red dashed lines open the Part detail page. Orders and My page need login.</figcaption>
+  </figure>
+
+  <h2>Pages at a glance</h2>
+  <table class="stack">
+    <thead><tr><th>Page</th><th>Access</th><th>What the customer does there</th></tr></thead>
+    <tbody id="diff"></tbody>
+  </table>
+  <div style="height:48px"></div>
+
+</main>
+
+<script>
+{
+const svg=document.getElementById('fc');
+let out='';
+const N={};
+const lh=16;
+function box(id,x,y,w,h,label,cls,lines=[],isNew=false,sub=''){
+  N[id]={x,y,w,h,cx:x+w/2,b:y+h};
+  const r=cls==='page'||cls==='head'||cls==='root'||cls==='det'?12:(cls==='act'?17:4);
+  out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${cls}${isNew?' new':''}"/>`;
+  const tc=cls==='page'||cls==='head'?'t w':cls==='root'?'t inv':cls==='det'?'t d':'t';
+  if(lines.length){
+    out+=`<text x="${x+12}" y="${y+21}" class="${tc}">${label}</text>`;
+    lines.forEach((l,i)=>out+=`<text x="${x+20}" y="${y+40+i*lh}" class="s">• ${l}</text>`);
+  }else if(sub){
+    out+=`<text x="${x+w/2}" y="${y+h/2-2}" text-anchor="middle" class="${tc}" style="font-size:15px">${label}</text>`;
+    out+=`<text x="${x+w/2}" y="${y+h/2+15}" text-anchor="middle" class="s" style="fill:#ffd9df">${sub}</text>`;
+  }else{
+    out+=`<text x="${x+w/2}" y="${y+h/2+4.5}" text-anchor="middle" class="${tc}"${cls==='root'?' style="font-size:17px"':''}>${label}</text>`;
+  }
+  if(isNew){out+=`<rect x="${x+w-34}" y="${y-9}" width="34" height="17" rx="4" class="ntag"/><text x="${x+w-17}" y="${y+3.5}" text-anchor="middle" class="t d" style="font-size:11px">new</text>`}
+}
+const path=d=>out+=`<path d="${d}" class="ln"/>`;
+const elbow=(a,b)=>{const m=(N[a].b+N[b].y)/2;path(`M${N[a].cx} ${N[a].b}V${m}H${N[b].cx}V${N[b].y}`)};
+
+/* top */
+box('root',520,20,180,56,'MOTORA AUTO PARTS','root');
+box('gh',245,108,170,50,'Guest header','head');
+box('ah',805,108,170,50,'Signed-in header','head');
+path('M520 48H330V108');path('M700 48H890V108');
+
+const pills=(h,trunk,list)=>list.forEach(([t,nw],i)=>{
+  const x=i<2?trunk-214+i*104:trunk+14+(i-2)*104;
+  const id=h+i;box(id,x,190,96,34,t,'act',[],nw);
+  path(`M${trunk} 158V174H${N[id].cx}V190`);
+});
+pills('gp',330,[['Car selector'],['Register'],['Login'],['Basket']]);
+pills('ap',890,[['Car selector'],['Basket'],['Logout']]);
+path('M330 158V262');path('M890 158V262');
+
+/* pages and columns */
+const cols=[
+ ['home','Home page','everyone',130,[['Statistics'],['Popular parts'],['New arrivals'],['Advertising video'],['Active users'],['Events']]],
+ ['prod','Products','everyone',370,[['Car filter',['Brand','Model','Year']],['Search'],['Categories',['Engine','Brake system','Suspension','Electrical','Filters','Oils & fluids','Body parts','Accessories']],['Sort filters',['New','Price','Views','Rating']],['Parts grid'],['Brands',['Bosch, Denso, Mann, NGK']],['Address']]],
+ ['ord','Orders','login required',610,[['Paused orders'],['Process orders'],['Finished orders'],['Order card'],['User card'],['Payment card']]],
+ ['me','My page','login required',850,[['Update information',['Image','Username','Phone','Address','Description']],['User card']]],
+ ['help','Help','everyone',1090,[['Terms'],['Terms card'],['FAQ'],['FAQ card'],['Contact'],['Contact card']]]
+];
+path('M130 262H1090');
+let bottom=0;
+cols.forEach(([id,name,sub,cx,items])=>{
+  box(id,cx-90,290,180,54,name,'page',[],false,sub);
+  path(`M${cx} 262V290`);
+  let y=376,prev=id;
+  [...items,['Footer']].forEach(([t,lines=[],nw],i)=>{
+    const h=lines.length?30+lines.length*lh:40;
+    const k=id+'_'+i;
+    box(k,cx-100,y,200,h,t,t==='Footer'?'foot':'sec',lines,!!nw);
+    path(`M${cx} ${N[prev].b}V${y}`);
+    prev=k;y+=h+16;
+  });
+  bottom=Math.max(bottom,y);
+});
+
+/* part detail */
+const py=bottom+50;
+box('pd',150,py,200,54,'Part detail','det');
+const pc=py+27;
+const src=t=>Object.keys(N).find(k=>{const c=cols.find(c=>k.startsWith(c[0]+'_'));return c&&c[4][+k.split('_')[1]]?.[0]===t});
+['Popular parts','New arrivals'].forEach(t=>{const n=N[src(t)];out+=`<path d="M${n.x} ${n.y+n.h/2}H14V${pc}H150" class="dash"/>`});
+{const n=N[src('Parts grid')];out+=`<path d="M${n.x+n.w} ${n.y+n.h/2}H490V${pc}H350" class="dash"/>`}
+
+const kids=[['Image gallery',['Main photo','Thumbnails']],['Info card',['Name, price','Part number','Stock left','Compatible cars']],['Actions',['Quantity','Add to basket','Buy now']],['Reviews & rating',['Star rating','Review list','Write review (login)']]];
+const ky=py+54+44;let kb=0;
+kids.forEach(([t,l,nw],i)=>{box('k'+i,20+i*190,ky,176,30+l.length*lh,t,'sec',l,!!nw);elbow('pd','k'+i);kb=Math.max(kb,N['k'+i].b)});
+box('pf',293,kb+40,200,40,'Footer','foot');
+kids.forEach((_,i)=>{const n=N['k'+i];path(`M${n.cx} ${n.b}V${kb+20}H393V${kb+40}`)});
+
+svg.setAttribute('viewBox',`0 0 1220 ${kb+100}`);
+svg.innerHTML=out;
+
+/* diff table */
+const pages=[
+ ['Home page','Everyone','Sees store statistics, popular parts, new arrivals, an ad video, active users and events'],
+ ['Products','Everyone','Picks a car (brand, model, year), searches, filters by category, sorts and opens a part'],
+ ['Part detail','Everyone','Checks photos, price, part number, stock and compatible cars, reads reviews, adds to basket'],
+ ['Basket','Everyone','Changes quantities and places an order; login is asked for at checkout'],
+ ['Orders','Login required','Follows orders through paused, in process and finished'],
+ ['My page','Login required','Updates photo, username, phone, address and description'],
+ ['Help','Everyone','Reads terms and FAQ, finds contact details']
+];
+document.getElementById('diff').innerHTML=pages.map(([a,b,c])=>`<tr><td class="n">${a}</td><td>${b}</td><td>${c}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
