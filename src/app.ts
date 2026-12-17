@@ -2,6 +2,8 @@ import express from "express";
 import path from "path";
 import router from "./router";
 import routerAdmin from "./routerAdmin";
+import morgan from "morgan";
+import { MORGAN_FORMAT } from "./libs/config";
 
 /** 1-ENTRANCE **/
 
@@ -11,6 +13,7 @@ console.log("__dirname:", __dirname);
 app.use(express.static(path.join(__dirname, "public"))); // public papkasini static folder qildik
 app.use(express.urlencoded({ extended: true })); // forma orqali kelgan datani o'qish
 app.use(express.json()); // REST API body'da kelgan JSON datani o'qish
+app.use(morgan(MORGAN_FORMAT)); // har bir so'rovni konsolga yozish
 
 /** 2-SESSIONS **/
 
