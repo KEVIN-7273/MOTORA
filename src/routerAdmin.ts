@@ -4,8 +4,19 @@ import adminController from "./controllers/admin.controller";
 
 routerAdmin.get("/", adminController.goHome);
 
-routerAdmin.get("/login", adminController.getLogin);
+/* Admin */
+routerAdmin
+  .get("/login", adminController.getLogin)
+  .post("/login", adminController.processLogin);
 
-routerAdmin.get("/signup", adminController.getSignup);
+routerAdmin
+  .get("/signup", adminController.getSignup)
+  .post("/signup", adminController.processSignup);
+
+/* Product */
+
+/* Vehicle */
+
+/* User */
 
 export default routerAdmin;
