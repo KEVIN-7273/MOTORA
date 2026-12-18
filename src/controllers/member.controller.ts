@@ -1,8 +1,51 @@
 import { Request, Response } from "express";
 import { T } from "../libs/types/common";
+import MemberService from "../models/Member.service";
+import { LoginInput, Member, MemberInput } from "../libs/types/member";
+import { MemberType } from "../libs/enums/member.enum";
+import Errors from "../libs/Errors";
 
-// React loyiha uchun
+const memberService = new MemberService();
 
 const memberController: T = {};
+
+memberController.signup = async (req: Request, res: Response) => {
+  try {
+    console.log("signup");
+    const input: MemberInput = req.body;
+    input.memberType = MemberType.USER; // React orqali faqat USER ro'yxatdan o'tadi
+
+    const result: Member = await memberService.signup(input);
+    // TODO: TOKENS AUTHENTICATION
+
+    res.json({ member: result });
+  } catch (err) {
+    console.log("Error, signup:", err);
+    if (err instanceof Errors) {
+      res.status(err.code).json({ code: err.code, message: err.message });
+    } else {
+      res.status(Errors.standard.code).json(Errors.standard);
+    }
+  }
+};
+
+memberController.login = async (req: Request, res: Response) => {
+  try {
+    console.log("login");
+    const input: LoginInput = req.body;
+
+    const result = await memberService.login(input);
+    // TODO: TOKENS AUTHENTICATION
+
+    res.json({ member: result });
+  } catch (err) {
+    console.log("Error, login:", err);
+    if (err instanceof Errors) {
+      res.status(err.code).json({ code: err.code, message: err.message });
+    } else {
+      res.status(Errors.standard.code).json(Errors.standard);
+    }
+  }
+};
 
 export default memberController;
