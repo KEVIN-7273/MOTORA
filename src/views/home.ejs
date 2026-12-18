@@ -1,13 +1,32 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MOTORA Admin</title>
-    <script src="/js/main.js"></script>
-    <link rel="stylesheet" type="text/css" href="/css/main.css" />
-  </head>
-  <body>
-    <div class="format1">TEST</div>
-  </body>
-</html>
+<%- include('includes/header') %>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module" src="/js/engine.js"></script>
+
+<main class="hero">
+  <div class="hero-text">
+    <span class="badge-soft rise">ADMIN PANEL</span>
+    <h1 class="rise delay-1">Manage every part of the store in one place</h1>
+    <p class="rise delay-2">
+      Add spare parts, link them to vehicles and keep an eye on users and
+      orders.
+    </p>
+    <div class="actions rise delay-2">
+      <a class="btn-main" href="/admin/product/all">Open products</a>
+      <a class="btn-soft" href="/admin/user/all">View users</a>
+    </div>
+  </div>
+
+  <div class="hero-art">
+    <div id="engine" aria-hidden="true"></div>
+  </div>
+</main>
+
+<%- include('includes/footer') %>

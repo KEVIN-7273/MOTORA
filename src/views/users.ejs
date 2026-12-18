@@ -1,11 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MOTORA Admin</title>
-  </head>
-  <body>
-    <div>USERS PAGE</div>
-  </body>
-</html>
+<%- include('includes/header') %>
+
+<main class="content">
+  <div class="content-head">
+    <div>
+      <h1>Users</h1>
+      <p>Members registered in the store</p>
+    </div>
+  </div>
+
+  <div class="table-card rise">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>NICKNAME</th>
+          <th>PHONE</th>
+          <th>TYPE</th>
+          <th class="num">POINTS</th>
+          <th>STATUS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="empty" colspan="5">No users yet</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<%- include('includes/footer') %>

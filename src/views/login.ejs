@@ -1,11 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MOTORA Admin</title>
-  </head>
-  <body>
-    <div>LOGIN PAGE</div>
-  </body>
-</html>
+<%- include('includes/header') %>
+
+<main class="center-area">
+  <form class="form-card rise" method="POST" action="/admin/login">
+    <div class="form-head">
+      <h1>Welcome back</h1>
+      <p>Sign in to the admin panel</p>
+    </div>
+
+    <label class="field">
+      Nickname
+      <input type="text" name="memberNick" placeholder="admin" required />
+    </label>
+    <label class="field">
+      Password
+      <input type="password" name="memberPassword" placeholder="••••••••" required />
+    </label>
+
+    <button class="btn-main" type="submit">Log in</button>
+    <p class="form-note">No admin yet? <a href="/admin/signup">Sign up</a></p>
+  </form>
+</main>
+
+<%- include('includes/footer') %>

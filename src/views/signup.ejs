@@ -1,11 +1,28 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MOTORA Admin</title>
-  </head>
-  <body>
-    <div>SIGNUP PAGE</div>
-  </body>
-</html>
+<%- include('includes/header') %>
+
+<main class="center-area">
+  <form class="form-card rise" method="POST" action="/admin/signup">
+    <div class="form-head">
+      <h1>Create admin</h1>
+      <p>Only one admin account can be created</p>
+    </div>
+
+    <label class="field">
+      Nickname
+      <input type="text" name="memberNick" placeholder="admin" required />
+    </label>
+    <label class="field">
+      Phone
+      <input type="tel" name="memberPhone" placeholder="010 1234 5678" required />
+    </label>
+    <label class="field">
+      Password
+      <input type="password" name="memberPassword" placeholder="••••••••" required />
+    </label>
+
+    <button class="btn-main" type="submit">Sign up</button>
+    <p class="form-note">Already have an account? <a href="/admin/login">Log in</a></p>
+  </form>
+</main>
+
+<%- include('includes/footer') %>

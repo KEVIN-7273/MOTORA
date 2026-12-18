@@ -1,11 +1,33 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MOTORA Admin</title>
-  </head>
-  <body>
-    <div>PRODUCTS PAGE</div>
-  </body>
-</html>
+<%- include('includes/header') %>
+
+<main class="content">
+  <div class="content-head">
+    <div>
+      <h1>Products</h1>
+      <p>Spare parts listed in the store</p>
+    </div>
+    <a class="btn-main" href="#">+ Add product</a>
+  </div>
+
+  <div class="table-card rise">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>PRODUCT</th>
+          <th>CATEGORY</th>
+          <th>BRAND</th>
+          <th class="num">PRICE</th>
+          <th class="num">STOCK</th>
+          <th>STATUS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="empty" colspan="6">No products yet</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<%- include('includes/footer') %>
