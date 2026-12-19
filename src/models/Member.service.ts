@@ -1,8 +1,14 @@
 import MemberModel from "../schema/Member.model";
-import { LoginInput, Member, MemberInput } from "../libs/types/member";
+import {
+  LoginInput,
+  Member,
+  MemberInput,
+  MemberUpdateInput,
+} from "../libs/types/member";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import { MemberType } from "../libs/enums/member.enum";
 import * as bcrypt from "bcryptjs";
+import { shapeIntoMongooseObjectId } from "../libs/utils/config";
 
 class MemberService {
   private readonly memberModel;
@@ -113,6 +119,29 @@ class MemberService {
       .lean()
       .exec();
     return result as Member[];
+  }
+
+  public async updateChosenUser(input: MemberUpdateInput): Promise<Member> {
+    let result;
+    try {
+      // DB: faqat USER topilib, faqat statusi yangilanadi (memberType/parol o'zgarmaydi)
+      result = await this.memberModel
+        .findOneAndUpdate(
+          {
+            _id: shapeIntoMongooseObjectId(input._id),
+            memberType: MemberType.USER,
+          },
+          { memberStatus: input.memberStatus },
+          { new: true, runValidators: true },
+        )
+        .lean()
+        .exec();
+    } catch (err) {
+      console.error("Error, model:updateChosenUser:", err);
+      throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+    }
+    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.UPDATE_FAILED);
+    return result as Member;
   }
 }
 
