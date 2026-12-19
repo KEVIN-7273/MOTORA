@@ -1,0 +1,37 @@
+import mongoose from "mongoose";
+import { ProductCategory, ProductStatus } from "../enums/product.enum";
+
+export interface Product {
+  _id: mongoose.Types.ObjectId;
+  productStatus: ProductStatus;
+  productCategory: ProductCategory;
+  productName: string;
+  productBrand: string;
+  productPartNumber: string;
+  productPrice: number;
+  productLeftCount: number;
+  productDesc?: string;
+  productImages: string[];
+  productVehicles: mongoose.Types.ObjectId[];
+  productViews: number;
+  productRating: number;
+  productReviews: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ProductInput {
+  productStatus?: ProductStatus;
+  productCategory: ProductCategory;
+  productName: string;
+  productBrand: string;
+  productPartNumber: string;
+  productPrice: number;
+  productLeftCount: number;
+  productDesc?: string;
+  productImages: string[];
+  productVehicles?: mongoose.Types.ObjectId[];
+  productViews?: number;
+  productRating?: number;
+  productReviews?: number;
+}
