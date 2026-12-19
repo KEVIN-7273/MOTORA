@@ -96,6 +96,24 @@ class MemberService {
     // DB: adminning to'liq ma'lumoti (parolsiz) qayta olinadi
     return (await this.memberModel.findById(member._id).exec())!;
   }
+
+  public async hasAdmin(): Promise<boolean> {
+    // DB: bazada ADMIN bor-yo'qligi tekshiriladi (faqat true/false qaytadi)
+    const exist = await this.memberModel
+      .exists({ memberType: MemberType.ADMIN })
+      .exec();
+    return !!exist;
+  }
+
+  public async getUsers(): Promise<Member[]> {
+    // DB: faqat USER turidagi a'zolar olinadi (admin kirmaydi), eng yangisi birinchi
+    const result = await this.memberModel
+      .find({ memberType: MemberType.USER })
+      .sort({ createdAt: -1 })
+      .lean()
+      .exec();
+    return result as Member[];
+  }
 }
 
 export default MemberService;

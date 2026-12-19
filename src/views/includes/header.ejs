@@ -46,10 +46,16 @@
         </a>
         <nav class="menu">
           <a href="/admin">Home</a>
-          <a href="/admin/product/all">Products</a>
-          <a href="/admin/vehicle/all">Vehicles</a>
-          <a href="/admin/user/all">Users</a>
+          <% if (!member) { %>
           <a href="/admin/login">Login</a>
+          <% if (!adminExists) { %>
           <a href="/admin/signup">Signup</a>
+          <% } %>
+          <% } else { %>
+          <a href="/admin/product/all">Products</a>
+          <a href="/admin/user/all">Users</a>
+          <a href="/admin/logout">Logout</a>
+          <span class="menu-user"><%= member.memberNick %></span>
+          <% } %>
         </nav>
       </header>

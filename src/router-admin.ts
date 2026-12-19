@@ -4,6 +4,8 @@ import adminController from "./controllers/admin.controller";
 import productController from "./controllers/product.controller";
 import makeUploader from "./libs/utils/uploader";
 
+routerAdmin.use(adminController.checkAdminExists);
+
 routerAdmin.get("/", adminController.goHome);
 
 /* Admin */
@@ -43,5 +45,10 @@ routerAdmin.post(
 /* Vehicle */
 
 /* User */
+routerAdmin.get(
+  "/user/all",
+  adminController.verifyAdmin,
+  adminController.getUsers,
+);
 
 export default routerAdmin;

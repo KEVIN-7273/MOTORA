@@ -91,6 +91,14 @@ h1 {
   color: var(--accent);
 }
 
+.menu-user {
+  margin-left: 8px;
+  padding: 10px 14px;
+  border-left: 1px solid var(--line);
+  font-weight: 600;
+  color: var(--accent);
+}
+
 /* ===== Footer ===== */
 .bottombar {
   padding: 20px 40px;
@@ -415,6 +423,16 @@ h1 {
 .status-pause {
   background: var(--accent-light);
   color: var(--accent);
+}
+
+.status-active {
+  background: #e3f5ec;
+  color: #1d7a4f;
+}
+
+.status-block {
+  background: #fdf0e1;
+  color: #b0661a;
 }
 
 .status-delete {

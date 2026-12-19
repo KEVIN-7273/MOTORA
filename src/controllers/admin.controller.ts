@@ -101,6 +101,17 @@ adminController.logout = async (req: AdminRequest, res: Response) => {
   }
 };
 
+adminController.getUsers = async (req: Request, res: Response) => {
+  try {
+    console.log("getUsers");
+    const result = await memberService.getUsers();
+    res.render("users", { users: result });
+  } catch (err) {
+    console.log("Error, getUsers:", err);
+    res.redirect("/admin/login");
+  }
+};
+
 adminController.checkAuthSession = async (req: AdminRequest, res: Response) => {
   try {
     console.log("checkAuthSession");
@@ -114,6 +125,23 @@ adminController.checkAuthSession = async (req: AdminRequest, res: Response) => {
     console.log("Error, checkAuthSession:", err);
     res.send(err);
   }
+};
+
+adminController.checkAdminExists = async (
+  req: AdminRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    // login qilinmagan bo'lsa, admin bor-yo'qligi tekshiriladi (Signup menyusini yashirish uchun)
+    res.locals.adminExists = req.session?.member
+      ? true
+      : await memberService.hasAdmin();
+  } catch (err) {
+    console.log("Error, checkAdminExists:", err);
+    res.locals.adminExists = false;
+  }
+  next();
 };
 
 adminController.verifyAdmin = (

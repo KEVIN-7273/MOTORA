@@ -14,15 +14,32 @@
         <tr>
           <th>NICKNAME</th>
           <th>PHONE</th>
-          <th>TYPE</th>
+          <th>ADDRESS</th>
           <th class="num">POINTS</th>
+          <th>JOINED</th>
           <th>STATUS</th>
         </tr>
       </thead>
       <tbody>
+        <% if (!users.length) { %>
         <tr>
-          <td class="empty" colspan="5">No users yet</td>
+          <td class="empty" colspan="6">No users yet</td>
         </tr>
+        <% } %>
+        <% users.forEach((user) => { %>
+        <tr>
+          <td class="cell-title"><%= user.memberNick %></td>
+          <td><%= user.memberPhone %></td>
+          <td><%= user.memberAddress || "—" %></td>
+          <td class="num"><%= user.memberPoints %></td>
+          <td><%= new Date(user.createdAt).toISOString().slice(0, 10) %></td>
+          <td>
+            <span class="status status-<%= user.memberStatus.toLowerCase() %>">
+              <%= user.memberStatus %>
+            </span>
+          </td>
+        </tr>
+        <% }) %>
       </tbody>
     </table>
   </div>
