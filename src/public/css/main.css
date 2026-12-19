@@ -277,6 +277,31 @@ h1 {
   box-shadow: 0 0 0 4px #dcebf8;
 }
 
+.field input[type="file"] {
+  height: auto;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.field input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.field input[type="file"]::file-selector-button:hover {
+  background: #d3e6f6;
+}
+
 /* ===== Products / Users ===== */
 .content {
   flex: 1;
