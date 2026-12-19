@@ -18,6 +18,16 @@ class ProductService {
 
   /** SSR */
 
+  public async getAllProducts(): Promise<Product[]> {
+    // DB: barcha mahsulotlar olinadi, eng yangisi birinchi (lean - oddiy JS obyekt qaytadi)
+    const result = await this.productModel
+      .find()
+      .sort({ createdAt: -1 })
+      .lean()
+      .exec();
+    return result as Product[];
+  }
+
   public async createNewProduct(input: ProductInput): Promise<Product> {
     try {
       // DB: products kolleksiyasiga yangi mahsulot yoziladi (schema qoidalari tekshiriladi)

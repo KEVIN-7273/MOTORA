@@ -22,9 +22,28 @@
         </tr>
       </thead>
       <tbody>
+        <% if (!products.length) { %>
         <tr>
           <td class="empty" colspan="6">No products yet</td>
         </tr>
+        <% } %>
+        <% products.forEach((product) => { %>
+        <tr>
+          <td>
+            <div class="cell-title"><%= product.productName %></div>
+            <div class="cell-sub"><%= product.productPartNumber %></div>
+          </td>
+          <td><%= product.productCategory %></td>
+          <td><%= product.productBrand %></td>
+          <td class="num">$<%= product.productPrice.toFixed(2) %></td>
+          <td class="num"><%= product.productLeftCount %></td>
+          <td>
+            <span class="status status-<%= product.productStatus.toLowerCase() %>">
+              <%= product.productStatus %>
+            </span>
+          </td>
+        </tr>
+        <% }) %>
       </tbody>
     </table>
   </div>

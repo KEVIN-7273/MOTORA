@@ -387,6 +387,41 @@ h1 {
   color: var(--muted);
 }
 
+.cell-title {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cell-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.status-process {
+  background: #e3f5ec;
+  color: #1d7a4f;
+}
+
+.status-pause {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+
+.status-delete {
+  background: #fbe9ea;
+  color: #b4404a;
+}
+
 /* ===== Animatsiyalar ===== */
 @keyframes rise {
   from {
