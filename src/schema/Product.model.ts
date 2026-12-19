@@ -1,7 +1,8 @@
 import mongoose, { Schema } from "mongoose";
 import { ProductCategory, ProductStatus } from "../libs/enums/product.enum";
+import { Product } from "../libs/types/product";
 
-const productSchema = new Schema(
+const productSchema = new Schema<Product>(
   {
     productStatus: {
       type: String,
@@ -79,4 +80,4 @@ productSchema.index(
 );
 productSchema.index({ productVehicles: 1 }); // mashina bo'yicha qidiruv uchun
 
-export default mongoose.model("Product", productSchema);
+export default mongoose.model<Product>("Product", productSchema);

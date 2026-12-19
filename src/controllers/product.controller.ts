@@ -1,11 +1,17 @@
 import { Request, Response } from "express";
-import Errors from "../libs/Errors";
+import Errors, { HttpCode, Message } from "../libs/Errors";
 import { T } from "../libs/types/common";
 import ProductService from "../models/Product.service";
+import { AdminRequest } from "../libs/types/member";
+import { ProductInput } from "../libs/types/product";
 
 const productService = new ProductService();
 
 const productController: T = {};
+
+/** SPA */
+
+/** SSR */
 
 productController.getAllProducts = async (req: Request, res: Response) => {
   try {
@@ -21,17 +27,31 @@ productController.getAllProducts = async (req: Request, res: Response) => {
   }
 };
 
-productController.createNewProduct = async (req: Request, res: Response) => {
+productController.createNewProduct = async (
+  req: AdminRequest,
+  res: Response,
+) => {
   try {
     console.log("createNewProduct");
-    res.send("DONE");
+    if (!req.files?.length)
+      throw new Errors(HttpCode.BAD_REQUEST, Message.NO_IMAGE);
+
+    const data: ProductInput = req.body;
+    data.productImages = req.files.map((ele) => ele.path);
+
+    await productService.createNewProduct(data);
+
+    res.send(
+      `<script>alert("Successful creation"); window.location.replace("/admin/product/all");</script>`,
+    );
   } catch (err) {
     console.log("Error, createNewProduct:", err);
-    if (err instanceof Errors) {
-      res.status(err.code).json({ code: err.code, message: err.message });
-    } else {
-      res.status(Errors.standard.code).json(Errors.standard);
-    }
+    const message =
+      err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
+    const text = JSON.stringify(message).replace(/</g, "\\u003c");
+    res.send(
+      `<script>alert(${text}); window.location.replace("/admin/product/all");</script>`,
+    );
   }
 };
 
