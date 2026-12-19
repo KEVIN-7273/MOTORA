@@ -35,3 +35,20 @@ export interface ProductInput {
   productRating?: number;
   productReviews?: number;
 }
+
+export interface ProductUpdateInput {
+  _id?: mongoose.Types.ObjectId;
+  productStatus?: ProductStatus;
+  productCategory?: ProductCategory;
+  productName?: string;
+  productBrand?: string;
+  productPartNumber?: string;
+  productPrice?: number;
+  productLeftCount?: number;
+  productDesc?: string;
+  productImages?: string[];
+  productVehicles?: mongoose.Types.ObjectId[];
+  productViews?: number;
+  productRating?: number;
+  productReviews?: number;
+}

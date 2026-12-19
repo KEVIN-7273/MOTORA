@@ -3,13 +3,14 @@ import path from "path";
 import router from "./router";
 import routerAdmin from "./router-admin";
 import morgan from "morgan";
-import { MORGAN_FORMAT } from "./libs/config";
+import { MORGAN_FORMAT } from "./libs/utils/config";
 
 import session from "express-session";
 import ConnectMongoDB from "connect-mongodb-session";
 import { T } from "./libs/types/common";
 
 const MongoDBStore = ConnectMongoDB(session);
+// DB: sessionlar MongoDB'dagi "sessions" kolleksiyasida saqlanadi
 const store = new MongoDBStore({
   uri: String(process.env.MONGO_URL),
   collection: "sessions",

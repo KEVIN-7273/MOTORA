@@ -7,6 +7,7 @@ import app from "./app";
 
 mongoose.set("strictQuery", false);
 
+// DB: .env dagi MONGO_URL orqali MongoDB (motora bazasi) ga ulanadi
 mongoose
   .connect(process.env.MONGO_URL as string, {})
   .then((data) => {
