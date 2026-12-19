@@ -12,6 +12,7 @@
     <table class="data-table">
       <thead>
         <tr>
+          <th class="num-col">#</th>
           <th>NICKNAME</th>
           <th>PHONE</th>
           <th>ADDRESS</th>
@@ -23,20 +24,26 @@
       <tbody>
         <% if (!users.length) { %>
         <tr>
-          <td class="empty" colspan="6">No users yet</td>
+          <td class="empty" colspan="7">No users yet</td>
         </tr>
         <% } %>
-        <% users.forEach((user) => { %>
+        <% users.forEach((user, index) => { %>
         <tr>
+          <td class="num-col"><%= index + 1 %></td>
           <td class="cell-title"><%= user.memberNick %></td>
           <td><%= user.memberPhone %></td>
           <td><%= user.memberAddress || "—" %></td>
           <td class="num"><%= user.memberPoints %></td>
-          <td><%= new Date(user.createdAt).toISOString().slice(0, 10) %></td>
+          <td><%= new Date(user.createdAt).toLocaleDateString("en-CA") %></td>
           <td>
-            <span class="status status-<%= user.memberStatus.toLowerCase() %>">
-              <%= user.memberStatus %>
-            </span>
+            <select
+              class="member-status status-select status-<%= user.memberStatus.toLowerCase() %>"
+              id="<%= user._id %>"
+            >
+              <% ["ACTIVE", "BLOCK", "DELETE"].forEach((status) => { %>
+              <option value="<%= status %>" <%= user.memberStatus === status ? "selected" : "" %>><%= status %></option>
+              <% }) %>
+            </select>
           </td>
         </tr>
         <% }) %>
