@@ -32,7 +32,16 @@
     </label>
     <label class="field">
       Profile image
-      <input type="file" name="memberImage" accept="image/png, image/jpeg" required />
+      <div class="image-pick">
+        <div class="image-preview">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 7h3l2-3h6l2 3h3v13H4z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <img class="upload-img-frame" alt="Profile preview" hidden />
+        </div>
+        <input class="member-image" type="file" name="memberImage" accept="image/png, image/jpeg" required />
+      </div>
     </label>
 
     <button class="btn-main" type="submit">Sign up</button>
