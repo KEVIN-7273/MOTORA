@@ -13,6 +13,7 @@
     <table class="data-table">
       <thead>
         <tr>
+          <th class="num-col">#</th>
           <th>PRODUCT</th>
           <th>CATEGORY</th>
           <th>BRAND</th>
@@ -24,11 +25,12 @@
       <tbody>
         <% if (!products.length) { %>
         <tr>
-          <td class="empty" colspan="6">No products yet</td>
+          <td class="empty" colspan="7">No products yet</td>
         </tr>
         <% } %>
-        <% products.forEach((product) => { %>
+        <% products.forEach((product, index) => { %>
         <tr>
+          <td class="num-col"><%= index + 1 %></td>
           <td>
             <div class="cell-title"><%= product.productName %></div>
             <div class="cell-sub"><%= product.productPartNumber %></div>
@@ -38,9 +40,14 @@
           <td class="num">$<%= product.productPrice.toFixed(2) %></td>
           <td class="num"><%= product.productLeftCount %></td>
           <td>
-            <span class="status status-<%= product.productStatus.toLowerCase() %>">
-              <%= product.productStatus %>
-            </span>
+            <select
+              class="product-status status-select status-<%= product.productStatus.toLowerCase() %>"
+              id="<%= product._id %>"
+            >
+              <% ["PAUSE", "PROCESS", "DELETE"].forEach((status) => { %>
+              <option value="<%= status %>" <%= product.productStatus === status ? "selected" : "" %>><%= status %></option>
+              <% }) %>
+            </select>
           </td>
         </tr>
         <% }) %>

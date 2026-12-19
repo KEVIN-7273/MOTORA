@@ -454,27 +454,58 @@ h1 {
 }
 
 .status-process {
-  background: #e3f5ec;
+  background-color: #e3f5ec;
   color: #1d7a4f;
 }
 
 .status-pause {
-  background: var(--accent-light);
+  background-color: var(--accent-light);
   color: var(--accent);
 }
 
+.num-col {
+  width: 48px;
+  color: var(--muted);
+}
+
+.status-select {
+  padding: 6px 28px 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%235b6b7d' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  transition: box-shadow 0.2s;
+}
+
+.status-select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px #dcebf8;
+}
+
+.status-select option {
+  background: #fff;
+  color: var(--text);
+}
+
 .status-active {
-  background: #e3f5ec;
+  background-color: #e3f5ec;
   color: #1d7a4f;
 }
 
 .status-block {
-  background: #fdf0e1;
+  background-color: #fdf0e1;
   color: #b0661a;
 }
 
 .status-delete {
-  background: #fbe9ea;
+  background-color: #fbe9ea;
   color: #b4404a;
 }
 
