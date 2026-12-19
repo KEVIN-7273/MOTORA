@@ -58,14 +58,8 @@
         Stock
         <input class="product-left-count" type="number" name="productLeftCount" min="0" step="1" placeholder="10" />
       </label>
-      <label class="field">
-        Status
-        <select class="product-status" name="productStatus">
-          <option value="PAUSE" selected>PAUSE</option>
-          <option value="PROCESS">PROCESS</option>
-          <option value="DELETE">DELETE</option>
-        </select>
-      </label>
+      <!-- yangi mahsulot darhol sotuvda (PROCESS) bo'lib yaratiladi -->
+      <input class="product-status" type="hidden" name="productStatus" value="PROCESS" />
       <label class="field field-wide">
         Description
         <textarea class="product-desc" name="productDesc" rows="3" placeholder="Optional details"></textarea>
