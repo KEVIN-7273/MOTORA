@@ -1,7 +1,14 @@
 <%- include('includes/header') %>
+<script src="/js/signup.js"></script>
 
 <main class="center-area">
-  <form class="form-card rise" method="POST" action="/admin/signup" enctype="multipart/form-data">
+  <form
+    class="form-card rise"
+    onsubmit="return validateSignupForm();"
+    method="POST"
+    action="/admin/signup"
+    enctype="multipart/form-data"
+  >
     <div class="form-head">
       <h1>Create admin</h1>
       <p>Only one admin account can be created</p>
@@ -9,15 +16,19 @@
 
     <label class="field">
       Nickname
-      <input type="text" name="memberNick" placeholder="admin" required />
+      <input class="member-nick" type="text" name="memberNick" placeholder="admin" required />
     </label>
     <label class="field">
       Phone
-      <input type="tel" name="memberPhone" placeholder="010 1234 5678" required />
+      <input class="member-phone" type="tel" name="memberPhone" placeholder="010 1234 5678" required />
     </label>
     <label class="field">
       Password
-      <input type="password" name="memberPassword" placeholder="••••••••" required />
+      <input class="member-password" type="password" name="memberPassword" placeholder="••••••••" required />
+    </label>
+    <label class="field">
+      Confirm password
+      <input class="confirm-password" type="password" name="confirmPassword" placeholder="••••••••" required />
     </label>
     <label class="field">
       Profile image
