@@ -1,7 +1,7 @@
 <%- include('includes/header') %>
 
 <main class="center-area">
-  <form class="form-card rise" method="POST" action="/admin/signup">
+  <form class="form-card rise" method="POST" action="/admin/signup" enctype="multipart/form-data">
     <div class="form-head">
       <h1>Create admin</h1>
       <p>Only one admin account can be created</p>
@@ -18,6 +18,10 @@
     <label class="field">
       Password
       <input type="password" name="memberPassword" placeholder="••••••••" required />
+    </label>
+    <label class="field">
+      Profile image
+      <input type="file" name="memberImage" accept="image/png, image/jpeg" required />
     </label>
 
     <button class="btn-main" type="submit">Sign up</button>
