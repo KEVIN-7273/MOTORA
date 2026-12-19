@@ -11,6 +11,45 @@ $(function () {
     $("#product-form").slideUp(200);
     $("#process-btn").show();
   });
+
+  // Jadvaldagi status: eski qiymat eslab qolinadi (xato bo'lsa qaytarish uchun)
+  $(".status-select").each(function () {
+    $(this).data("prev", $(this).val());
+  });
+
+  $(".status-select").on("change", async function () {
+    const select = $(this);
+    const id = this.id;
+    const prev = select.data("prev");
+    const productStatus = select.val();
+
+    if (
+      productStatus === "DELETE" &&
+      !confirm("Do you want to delete this product?")
+    ) {
+      select.val(prev);
+      return;
+    }
+
+    select.prop("disabled", true).addClass("saving");
+    try {
+      const response = await axios.post(`/admin/product/${id}`, {
+        productStatus: productStatus,
+      });
+      if (!response.data?.data) throw new Error("Update failed");
+
+      select
+        .removeClass(`status-${prev.toLowerCase()}`)
+        .addClass(`status-${productStatus.toLowerCase()} saved`)
+        .data("prev", productStatus);
+      setTimeout(() => select.removeClass("saved"), 700);
+    } catch (err) {
+      alert("Product update failed!");
+      select.val(prev); // ekranda bazadagi haqiqiy qiymat qoladi
+    } finally {
+      select.prop("disabled", false).removeClass("saving").blur();
+    }
+  });
 });
 
 // Forma serverga yuborilishidan oldin tekshiriladi
