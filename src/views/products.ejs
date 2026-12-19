@@ -1,4 +1,5 @@
 <%- include('includes/header') %>
+<script src="/js/products.js"></script>
 
 <main class="content">
   <div class="content-head">
@@ -6,8 +7,107 @@
       <h1>Products</h1>
       <p>Spare parts listed in the store · Signed in as <b><%= member.memberNick %></b></p>
     </div>
-    <a class="btn-main" href="#">+ Add product</a>
+    <button class="btn-main" id="process-btn" type="button">+ Add product</button>
   </div>
+
+  <form
+    id="product-form"
+    class="product-form"
+    onsubmit="return validateForm();"
+    action="/admin/product/create"
+    method="POST"
+    enctype="multipart/form-data"
+  >
+    <div class="form-head">
+      <h2>New product</h2>
+      <p>Add a spare part to the store</p>
+    </div>
+
+    <div class="form-grid">
+      <label class="field">
+        Product name
+        <input class="product-name" type="text" name="productName" placeholder="Front brake pads" />
+      </label>
+      <label class="field">
+        Brand
+        <input class="product-brand" type="text" name="productBrand" placeholder="Bosch" />
+      </label>
+      <label class="field">
+        Part number
+        <input class="product-part-number" type="text" name="productPartNumber" placeholder="0986494" />
+      </label>
+      <label class="field">
+        Category
+        <select class="product-category" name="productCategory">
+          <option value="" selected disabled>Choose category</option>
+          <option value="ENGINE">ENGINE</option>
+          <option value="BRAKE">BRAKE</option>
+          <option value="SUSPENSION">SUSPENSION</option>
+          <option value="ELECTRICAL">ELECTRICAL</option>
+          <option value="FILTER">FILTER</option>
+          <option value="OIL_FLUID">OIL_FLUID</option>
+          <option value="BODY">BODY</option>
+          <option value="ACCESSORY">ACCESSORY</option>
+        </select>
+      </label>
+      <label class="field">
+        Price ($)
+        <input class="product-price" type="number" name="productPrice" min="0" step="0.01" placeholder="42.50" />
+      </label>
+      <label class="field">
+        Stock
+        <input class="product-left-count" type="number" name="productLeftCount" min="0" step="1" placeholder="10" />
+      </label>
+      <label class="field">
+        Status
+        <select class="product-status" name="productStatus">
+          <option value="PAUSE" selected>PAUSE</option>
+          <option value="PROCESS">PROCESS</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+      </label>
+      <label class="field field-wide">
+        Description
+        <textarea class="product-desc" name="productDesc" rows="3" placeholder="Optional details"></textarea>
+      </label>
+    </div>
+
+    <div class="field">
+      Images <span class="field-hint">first image is required · jpg, jpeg, png</span>
+      <div class="img-slots">
+          <label class="img-slot">
+            <img id="image-section-1" alt="" hidden />
+            <span class="img-plus">Main</span>
+            <input type="file" name="productImages" class="image-1" accept="image/png, image/jpeg" onchange="previewFileHandler(this, 1)" />
+          </label>
+          <label class="img-slot">
+            <img id="image-section-2" alt="" hidden />
+            <span class="img-plus">+</span>
+            <input type="file" name="productImages" class="image-2" accept="image/png, image/jpeg" onchange="previewFileHandler(this, 2)" />
+          </label>
+          <label class="img-slot">
+            <img id="image-section-3" alt="" hidden />
+            <span class="img-plus">+</span>
+            <input type="file" name="productImages" class="image-3" accept="image/png, image/jpeg" onchange="previewFileHandler(this, 3)" />
+          </label>
+          <label class="img-slot">
+            <img id="image-section-4" alt="" hidden />
+            <span class="img-plus">+</span>
+            <input type="file" name="productImages" class="image-4" accept="image/png, image/jpeg" onchange="previewFileHandler(this, 4)" />
+          </label>
+          <label class="img-slot">
+            <img id="image-section-5" alt="" hidden />
+            <span class="img-plus">+</span>
+            <input type="file" name="productImages" class="image-5" accept="image/png, image/jpeg" onchange="previewFileHandler(this, 5)" />
+          </label>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-soft" id="cancel-btn" type="button">Cancel</button>
+      <button class="btn-main" type="submit">Create</button>
+    </div>
+  </form>
 
   <div class="table-card rise">
     <table class="data-table">
