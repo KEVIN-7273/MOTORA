@@ -18,6 +18,7 @@ class MemberService {
     input.memberPassword = await bcrypt.hash(input.memberPassword, salt);
 
     try {
+      // DB: members kolleksiyasiga yangi USER yoziladi (nick/phone takrorlansa xato)
       const result = await this.memberModel.create(input);
       const member = result.toJSON() as Member;
       member.memberPassword = "";
@@ -30,6 +31,7 @@ class MemberService {
 
   public async login(input: LoginInput): Promise<Member> {
     // TODO: Consider Member status later
+    // DB: nick bo'yicha a'zo qidiriladi, faqat nick va parol (hash) olinadi
     const member = await this.memberModel
       .findOne(
         { memberNick: input.memberNick },
@@ -46,12 +48,14 @@ class MemberService {
       throw new Errors(HttpCode.UNAUTHORIZED, Message.WRONG_PASSWORD);
     }
 
+    // DB: a'zoning to'liq ma'lumoti (parolsiz) qayta olinadi
     return (await this.memberModel.findById(member._id).lean().exec())!;
   }
 
   /** SSR */
 
   public async processSignup(input: MemberInput): Promise<Member> {
+    // DB: bazada ADMIN bor-yo'qligi tekshiriladi (faqat bitta admin bo'ladi)
     const exist = await this.memberModel
       .findOne({ memberType: MemberType.ADMIN })
       .exec();
@@ -62,6 +66,7 @@ class MemberService {
     input.memberPassword = await bcrypt.hash(input.memberPassword, salt);
 
     try {
+      // DB: members kolleksiyasiga yangi ADMIN yoziladi
       const result = await this.memberModel.create(input);
       result.memberPassword = "";
       return result;
@@ -71,6 +76,7 @@ class MemberService {
   }
 
   public async processLogin(input: LoginInput): Promise<Member> {
+    // DB: nick bo'yicha faqat ADMIN qidiriladi, nick va parol (hash) olinadi
     const member = await this.memberModel
       .findOne(
         { memberNick: input.memberNick, memberType: MemberType.ADMIN }, // faqat admin kira oladi
@@ -87,6 +93,7 @@ class MemberService {
       throw new Errors(HttpCode.UNAUTHORIZED, Message.WRONG_PASSWORD);
     }
 
+    // DB: adminning to'liq ma'lumoti (parolsiz) qayta olinadi
     return (await this.memberModel.findById(member._id).exec())!;
   }
 }

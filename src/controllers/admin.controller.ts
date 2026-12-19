@@ -53,7 +53,7 @@ adminController.processSignup = async (req: AdminRequest, res: Response) => {
     const result = await memberService.processSignup(newMember);
 
     req.session.member = result; // admin sessionga yoziladi
-    req.session.save(function () {
+    req.session.save(function () { // DB: session "sessions" kolleksiyasiga yoziladi
       res.redirect("/admin/product/all");
     });
   } catch (err) {
@@ -75,7 +75,7 @@ adminController.processLogin = async (req: AdminRequest, res: Response) => {
     const result = await memberService.processLogin(input);
 
     req.session.member = result; // admin sessionga yoziladi
-    req.session.save(function () {
+    req.session.save(function () { // DB: session "sessions" kolleksiyasiga yoziladi
       res.redirect("/admin/product/all");
     });
   } catch (err) {
@@ -92,7 +92,7 @@ adminController.processLogin = async (req: AdminRequest, res: Response) => {
 adminController.logout = async (req: AdminRequest, res: Response) => {
   try {
     console.log("logout");
-    req.session.destroy(function () {
+    req.session.destroy(function () { // DB: session "sessions" kolleksiyasidan o'chiriladi
       res.redirect("/admin");
     });
   } catch (err) {
