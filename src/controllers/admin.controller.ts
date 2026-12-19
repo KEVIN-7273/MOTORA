@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { T } from "../libs/types/common";
 import MemberService from "../models/Member.service";
 import { AdminRequest, LoginInput, MemberInput } from "../libs/types/member";
@@ -112,6 +112,22 @@ adminController.checkAuthSession = async (req: AdminRequest, res: Response) => {
   } catch (err) {
     console.log("Error, checkAuthSession:", err);
     res.send(err);
+  }
+};
+
+adminController.verifyAdmin = (
+  req: AdminRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  if (req.session?.member?.memberType === MemberType.ADMIN) {
+    req.member = req.session.member;
+    next();
+  } else {
+    const text = JSON.stringify(Message.NOT_AUTHENTICATED).replace(/</g, "\\u003c");
+    res.send(
+      `<script>alert(${text}); window.location.replace("/admin/login");</script>`,
+    );
   }
 };
 
