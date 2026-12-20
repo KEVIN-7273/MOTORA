@@ -1,10 +1,16 @@
 import mongoose from "mongoose";
 import { Member } from "../libs/types/member";
-import { Order, OrderInquiry, OrderItemInput } from "../libs/types/order";
+import {
+  Order,
+  OrderInquiry,
+  OrderItemInput,
+  OrderUpdateInput,
+} from "../libs/types/order";
 import { T } from "../libs/types/common";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import { MemberStatus } from "../libs/enums/member.enum";
 import { ProductStatus } from "../libs/enums/product.enum";
+import { OrderStatus } from "../libs/enums/order.enum";
 import {
   DELIVERY_FEE,
   FREE_DELIVERY_FROM,
@@ -14,9 +20,17 @@ import OrderModel from "../schema/Order.model";
 import OrderItemModel from "../schema/OrderItem.model";
 import ProductModel from "../schema/Product.model";
 import MemberModel from "../schema/Member.model";
+import MemberService from "./Member.service";
 
 const MAX_ORDER_LINES = 50;
 const OBJECT_ID_PATTERN = /^[0-9a-fA-F]{24}$/; // faqat 24 belgili hex matn (son yoki obyekt emas)
+
+// a'zo qila oladigan status o'zgarishlari: yangi status -> qaysi statusdan o'tish mumkin
+const ALLOWED_TRANSITIONS = new Map<unknown, OrderStatus>([
+  [OrderStatus.DELETE, OrderStatus.PAUSE], // bekor qilish
+  [OrderStatus.PROCESS, OrderStatus.PAUSE], // to'lash
+  [OrderStatus.FINISH, OrderStatus.PROCESS], // qabul qilganini tasdiqlash
+]);
 
 // pul summalarini 2 xonagacha yaxlitlash (0.1 + 0.2 muammosi)
 const roundMoney = (value: number) => Math.round(value * 100) / 100;
@@ -24,22 +38,19 @@ const roundMoney = (value: number) => Math.round(value * 100) / 100;
 class OrderService {
   private readonly orderModel;
   private readonly orderItemModel;
+  private readonly memberService;
 
   constructor() {
     this.orderModel = OrderModel;
     this.orderItemModel = OrderItemModel;
+    this.memberService = new MemberService();
   }
 
   public async createOrder(member: Member, input: unknown): Promise<Order> {
     const memberId = shapeIntoMongooseObjectId(member._id);
     const quantities = this.parseOrderInput(input);
 
-    // DB: buyurtma beruvchi a'zo hali ham ACTIVE ekani tekshiriladi (BLOCK bo'lgan bo'lishi mumkin)
-    const isActive = await MemberModel.exists({
-      _id: memberId,
-      memberStatus: MemberStatus.ACTIVE,
-    });
-    if (!isActive) throw new Errors(HttpCode.FORBIDDEN, Message.BLOCKED_USER);
+    await this.ensureActiveMember(memberId);
 
     // DB: savatdagi productlar bazadan olinadi - narx va ombor faqat shu yerdan
     const productIds = [...quantities.keys()].map((id) =>
@@ -133,6 +144,91 @@ class OrderService {
       .exec();
 
     return result;
+  }
+
+  public async updateOrder(
+    member: Member,
+    input: OrderUpdateInput,
+  ): Promise<Order> {
+    const memberId = shapeIntoMongooseObjectId(member._id);
+    const orderId = typeof input?.orderId === "string" ? input.orderId : "";
+    if (!OBJECT_ID_PATTERN.test(orderId))
+      throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+
+    const newStatus = input.orderStatus;
+    const fromStatus = ALLOWED_TRANSITIONS.get(newStatus);
+    if (!fromStatus)
+      throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+
+    await this.ensureActiveMember(memberId);
+
+    // DB: status faqat to'g'ri eski statusdan o'zgaradi (atomik) - ikki marta "to'lash" o'tmaydi
+    const result = await this.orderModel
+      .findOneAndUpdate(
+        {
+          _id: shapeIntoMongooseObjectId(orderId),
+          memberId: memberId,
+          orderStatus: fromStatus,
+        },
+        { orderStatus: newStatus },
+        { new: true },
+      )
+      .lean()
+      .exec();
+    if (!result) throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+
+    if (newStatus === OrderStatus.PROCESS) {
+      await this.takeFromStock(result._id);
+      await this.memberService.addUserPoint(member, 1);
+    }
+
+    return result as Order;
+  }
+
+  // to'langan buyurtma itemlari ombordan ayiriladi; yetmasa hammasi orqaga qaytariladi
+  private async takeFromStock(orderId: mongoose.Types.ObjectId): Promise<void> {
+    // DB: buyurtmaning itemlari olinadi
+    const items = await this.orderItemModel.find({ orderId: orderId }).lean();
+    const taken: { productId: mongoose.Types.ObjectId; quantity: number }[] =
+      [];
+
+    for (const item of items) {
+      // DB: omborda yetarli bo'lsagina productLeftCount kamaytiriladi (shartli, atomik)
+      const update = await ProductModel.updateOne(
+        { _id: item.productId, productLeftCount: { $gte: item.itemQuantity } },
+        { $inc: { productLeftCount: -item.itemQuantity } },
+      ).exec();
+
+      if (update.modifiedCount !== 1) {
+        for (const done of taken) {
+          // DB: oldin ayirilgan miqdorlar omborga qaytariladi
+          await ProductModel.updateOne(
+            { _id: done.productId },
+            { $inc: { productLeftCount: done.quantity } },
+          ).exec();
+        }
+        // DB: buyurtma yana PAUSE holatiga qaytariladi
+        await this.orderModel
+          .updateOne(
+            { _id: orderId, orderStatus: OrderStatus.PROCESS },
+            { orderStatus: OrderStatus.PAUSE },
+          )
+          .exec();
+        throw new Errors(HttpCode.BAD_REQUEST, Message.NOT_ENOUGH_STOCK);
+      }
+      taken.push({ productId: item.productId, quantity: item.itemQuantity });
+    }
+  }
+
+  private async ensureActiveMember(
+    memberId: mongoose.Types.ObjectId,
+  ): Promise<void> {
+    // DB: a'zo hali ham ACTIVE ekani tekshiriladi (token amal qilib turganda BLOCK bo'lgan bo'lishi mumkin)
+    const isActive = await MemberModel.exists({
+      _id: memberId,
+      memberStatus: MemberStatus.ACTIVE,
+    });
+    if (!isActive) throw new Errors(HttpCode.FORBIDDEN, Message.BLOCKED_USER);
   }
 
   // body'ni tekshiradi va bir xil productlarni birlashtiradi: productId -> umumiy soni

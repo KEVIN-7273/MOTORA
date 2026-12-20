@@ -37,3 +37,8 @@ export interface OrderItemInput {
   productId: mongoose.Types.ObjectId;
   orderId?: mongoose.Types.ObjectId;
 }
+
+export interface OrderUpdateInput {
+  orderId: string;
+  orderStatus: OrderStatus;
+}

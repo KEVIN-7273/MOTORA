@@ -137,6 +137,27 @@ class MemberService {
     return result;
   }
 
+  public async addUserPoint(
+    member: Member,
+    point: number,
+  ): Promise<Member | null> {
+    const memberId = shapeIntoMongooseObjectId(member._id);
+
+    // DB: faqat ACTIVE USER'ning ballari oshiriladi
+    return await this.memberModel
+      .findOneAndUpdate(
+        {
+          _id: memberId,
+          memberType: MemberType.USER,
+          memberStatus: MemberStatus.ACTIVE,
+        },
+        { $inc: { memberPoints: point } },
+        { new: true },
+      )
+      .lean()
+      .exec();
+  }
+
   public async getTopUsers(): Promise<Member[]> {
     // DB: eng ko'p balli 4 ta faol USER olinadi (faqat ochiq maydonlar - telefon, manzil chiqmaydi)
     const result = await this.memberModel
