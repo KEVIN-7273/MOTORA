@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { Member } from "../libs/types/member";
-import { Order, OrderItemInput } from "../libs/types/order";
+import { Order, OrderInquiry, OrderItemInput } from "../libs/types/order";
 import { T } from "../libs/types/common";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import { MemberStatus } from "../libs/enums/member.enum";
@@ -86,6 +86,53 @@ class OrderService {
     await this.recordOrderItems(newOrder._id, items);
 
     return newOrder.toJSON() as Order;
+  }
+
+  public async getMyOrders(
+    member: Member,
+    inquiry: OrderInquiry,
+  ): Promise<Order[]> {
+    const memberId = shapeIntoMongooseObjectId(member._id);
+
+    // DB: a'zoning tanlangan statusdagi buyurtmalari itemlari va product ma'lumoti bilan olinadi
+    const result = await this.orderModel
+      .aggregate([
+        { $match: { memberId: memberId, orderStatus: inquiry.orderStatus } },
+        { $sort: { createdAt: -1, _id: -1 } },
+        { $skip: (inquiry.page - 1) * inquiry.limit },
+        { $limit: inquiry.limit },
+        {
+          $lookup: {
+            from: "orderItems",
+            localField: "_id",
+            foreignField: "orderId",
+            as: "orderItems",
+          },
+        },
+        {
+          $lookup: {
+            from: "products",
+            let: { productIds: "$orderItems.productId" },
+            pipeline: [
+              { $match: { $expr: { $in: ["$_id", "$$productIds"] } } },
+              // sahifaga kerakli maydonlargina (ombor, views, mashinalar emas)
+              {
+                $project: {
+                  productName: 1,
+                  productBrand: 1,
+                  productPartNumber: 1,
+                  productImages: 1,
+                  productPrice: 1,
+                },
+              },
+            ],
+            as: "productData",
+          },
+        },
+      ])
+      .exec();
+
+    return result;
   }
 
   // body'ni tekshiradi va bir xil productlarni birlashtiradi: productId -> umumiy soni

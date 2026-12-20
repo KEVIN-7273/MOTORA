@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { OrderStatus } from "../enums/order.enum";
+import { Product } from "./product";
 
 export interface OrderItem {
   _id: mongoose.Types.ObjectId;
@@ -19,6 +20,15 @@ export interface Order {
   memberId: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
+  /** aggregation orqali qo'shiladi */
+  orderItems?: OrderItem[];
+  productData?: Partial<Product>[];
+}
+
+export interface OrderInquiry {
+  page: number;
+  limit: number;
+  orderStatus: OrderStatus;
 }
 
 export interface OrderItemInput {
