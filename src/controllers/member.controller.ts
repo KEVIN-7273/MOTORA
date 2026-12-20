@@ -18,6 +18,22 @@ const authService = new AuthService();
 
 const memberController: T = {};
 
+memberController.getStore = async (req: Request, res: Response) => {
+  try {
+    console.log("getStore");
+    const result = await memberService.getStore();
+
+    res.status(HttpCode.OK).json(result);
+  } catch (err) {
+    console.log("Error, getStore:", err);
+    if (err instanceof Errors) {
+      res.status(err.code).json({ code: err.code, message: err.message });
+    } else {
+      res.status(Errors.standard.code).json(Errors.standard);
+    }
+  }
+};
+
 memberController.signup = async (req: Request, res: Response) => {
   try {
     console.log("signup");

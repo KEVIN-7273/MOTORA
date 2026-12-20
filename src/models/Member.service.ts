@@ -19,6 +19,26 @@ class MemberService {
 
   /** SPA */
 
+  public async getStore(): Promise<Member> {
+    // DB: do'kon egasi (ADMIN) olinadi - faqat do'konning ochiq ma'lumotlari
+    const result = await this.memberModel
+      .findOne(
+        { memberType: MemberType.ADMIN },
+        {
+          memberNick: 1,
+          memberPhone: 1,
+          memberAddress: 1,
+          memberDesc: 1,
+          memberImage: 1,
+        },
+      )
+      .lean()
+      .exec();
+    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+
+    return result;
+  }
+
   public async signup(input: MemberInput): Promise<Member> {
     const salt = await bcrypt.genSalt();
     input.memberPassword = await bcrypt.hash(input.memberPassword, salt);
