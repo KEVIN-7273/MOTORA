@@ -6,6 +6,7 @@ import {
   LoginInput,
   Member,
   MemberInput,
+  MemberUpdateInput,
 } from "../libs/types/member";
 import { MemberType } from "../libs/enums/member.enum";
 import Errors, { HttpCode, Message } from "../libs/Errors";
@@ -95,6 +96,26 @@ memberController.getMemberDetail = async (
     res.status(HttpCode.OK).json({ member: result });
   } catch (err) {
     console.log("Error, getMemberDetail:", err);
+    if (err instanceof Errors) {
+      res.status(err.code).json({ code: err.code, message: err.message });
+    } else {
+      res.status(Errors.standard.code).json(Errors.standard);
+    }
+  }
+};
+
+memberController.updateMember = async (req: ExtendedRequest, res: Response) => {
+  try {
+    console.log("updateMember");
+    const input: MemberUpdateInput = req.body;
+    // rasm yo'li faqat yuklangan fayldan olinadi, body'dagi matn hisobga olinmaydi
+    input.memberImage = req.file ? req.file.path : undefined;
+
+    const result = await memberService.updateMember(req.member, input);
+
+    res.status(HttpCode.OK).json({ member: result });
+  } catch (err) {
+    console.log("Error, updateMember:", err);
     if (err instanceof Errors) {
       res.status(err.code).json({ code: err.code, message: err.message });
     } else {

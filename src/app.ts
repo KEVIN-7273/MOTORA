@@ -22,6 +22,7 @@ const store = new MongoDBStore({
 const app = express();
 
 app.use(express.static(path.join(__dirname, "public"))); // public papkasini static folder qildik
+app.use("/uploads", express.static(path.join(__dirname, "../uploads"))); // yuklangan rasmlarni brauzerga ochish
 app.use(express.urlencoded({ extended: true })); // forma orqali kelgan datani o'qish
 app.use(express.json()); // REST API body'da kelgan JSON datani o'qish
 app.use(cookieParser()); // so'rovdagi cookie'larni (accessToken) o'qish

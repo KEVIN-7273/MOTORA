@@ -77,6 +77,46 @@ class MemberService {
     return result;
   }
 
+  public async updateMember(
+    member: Member,
+    input: MemberUpdateInput,
+  ): Promise<Member> {
+    const memberId = shapeIntoMongooseObjectId(member._id);
+
+    // faqat a'zo o'zi o'zgartira oladigan maydonlar olinadi (memberType, status, points, parol emas)
+    const update: Partial<MemberUpdateInput> = {};
+    const nick = input.memberNick?.trim();
+    const phone = input.memberPhone?.trim();
+    if (nick) update.memberNick = nick; // bo'sh nick/telefon yozilmaydi
+    if (phone) update.memberPhone = phone;
+    if (typeof input.memberAddress === "string")
+      update.memberAddress = input.memberAddress.trim();
+    if (typeof input.memberDesc === "string")
+      update.memberDesc = input.memberDesc.trim();
+    if (input.memberImage) update.memberImage = input.memberImage;
+
+    let result;
+    try {
+      // DB: faqat ACTIVE a'zoning ruxsat etilgan maydonlari yangilanadi
+      result = await this.memberModel
+        .findOneAndUpdate(
+          { _id: memberId, memberStatus: MemberStatus.ACTIVE },
+          update,
+          { new: true, runValidators: true },
+        )
+        .lean()
+        .exec();
+    } catch (err: any) {
+      console.error("Error, model:updateMember", err);
+      if (err?.code === 11000)
+        throw new Errors(HttpCode.BAD_REQUEST, Message.USED_NICK_PHONE);
+      throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+    }
+    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+
+    return result;
+  }
+
   /** SSR */
 
   public async processSignup(input: MemberInput): Promise<Member> {

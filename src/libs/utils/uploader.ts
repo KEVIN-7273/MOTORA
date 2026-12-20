@@ -18,9 +18,19 @@ function getTargetImageStorage(address: string) {
   });
 }
 
+// faqat rasm qabul qilinadi (SVG emas - ichida skript bo'lishi mumkin)
+const ALLOWED_IMAGES = [".jpg", ".jpeg", ".png", ".webp"];
+
+const imageFilter: multer.Options["fileFilter"] = (req, file, cb) => {
+  const extension = path.extname(file.originalname).toLowerCase();
+  const isImage =
+    file.mimetype.startsWith("image/") && ALLOWED_IMAGES.includes(extension);
+  cb(null, isImage); // rasm bo'lmasa fayl saqlanmaydi, req.file bo'sh qoladi
+};
+
 const makeUploader = (address: string) => {
   const storage = getTargetImageStorage(address);
-  return multer({ storage: storage });
+  return multer({ storage: storage, fileFilter: imageFilter });
 };
 
 export default makeUploader;
