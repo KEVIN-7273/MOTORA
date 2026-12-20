@@ -117,6 +117,25 @@ class MemberService {
     return result;
   }
 
+  public async getTopUsers(): Promise<Member[]> {
+    // DB: eng ko'p balli 4 ta faol USER olinadi (faqat ochiq maydonlar - telefon, manzil chiqmaydi)
+    const result = await this.memberModel
+      .find(
+        {
+          memberType: MemberType.USER,
+          memberStatus: MemberStatus.ACTIVE,
+          memberPoints: { $gte: 1 },
+        },
+        { memberNick: 1, memberImage: 1, memberPoints: 1 },
+      )
+      .sort({ memberPoints: -1, createdAt: 1 })
+      .limit(4)
+      .lean()
+      .exec();
+
+    return result as Member[];
+  }
+
   /** SSR */
 
   public async processSignup(input: MemberInput): Promise<Member> {
