@@ -10,6 +10,7 @@ import { T } from "../libs/types/common";
 import { shapeIntoMongooseObjectId } from "../libs/utils/config";
 import ProductModel from "../schema/Product.model";
 import VehicleModel from "../schema/Vehicle.model";
+import mongoose from "mongoose";
 
 class ProductService {
   private readonly productModel;
@@ -81,6 +82,28 @@ class ProductService {
       .exec();
 
     return result;
+  }
+
+  public async getProduct(
+    memberId: mongoose.Types.ObjectId | null,
+    id: string,
+  ): Promise<Product> {
+    // noto'g'ri id 500 emas, "topilmadi" (404) bo'ladi
+    if (!mongoose.isValidObjectId(id))
+      throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+    const productId = shapeIntoMongooseObjectId(id);
+
+    // DB: sotuvdagi (PROCESS) product mos mashinalari bilan birga olinadi
+    const result = await this.productModel
+      .findOne({ _id: productId, productStatus: ProductStatus.PROCESS })
+      .populate("productVehicles", "vehicleBrand vehicleModel vehicleYear")
+      .lean()
+      .exec();
+    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+
+    // TODO: login qilgan a'zo birinchi marta ko'rsa - view log yoziladi
+
+    return result as Product;
   }
 
   /** SSR */

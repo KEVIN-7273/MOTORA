@@ -3,7 +3,7 @@ import Errors, { HttpCode, Message } from "../libs/Errors";
 import { T } from "../libs/types/common";
 import ProductService from "../models/Product.service";
 import VehicleService from "../models/Vehicle.service";
-import { AdminRequest } from "../libs/types/member";
+import { AdminRequest, ExtendedRequest } from "../libs/types/member";
 import { ProductInput, ProductInquiry } from "../libs/types/product";
 import { ProductCategory } from "../libs/enums/product.enum";
 import mongoose from "mongoose";
@@ -67,6 +67,25 @@ productController.getProducts = async (req: Request, res: Response) => {
     res.status(HttpCode.OK).json(result);
   } catch (err) {
     console.log("Error, getProducts:", err);
+    if (err instanceof Errors) {
+      res.status(err.code).json({ code: err.code, message: err.message });
+    } else {
+      res.status(Errors.standard.code).json(Errors.standard);
+    }
+  }
+};
+
+productController.getProduct = async (req: ExtendedRequest, res: Response) => {
+  try {
+    console.log("getProduct");
+    const id = String(req.params.id);
+    const memberId = req.member?._id ?? null; // retrieveAuth: login qilmagan bo'lsa null
+
+    const result = await productService.getProduct(memberId, id);
+
+    res.status(HttpCode.OK).json(result);
+  } catch (err) {
+    console.log("Error, getProduct:", err);
     if (err instanceof Errors) {
       res.status(err.code).json({ code: err.code, message: err.message });
     } else {
