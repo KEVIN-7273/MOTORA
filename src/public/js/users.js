@@ -1,5 +1,3 @@
-console.log("Users frontend javascript file");
-
 $(function () {
   // Har bir foydalanuvchining joriy statusi eslab qolinadi (xato bo'lsa qaytarish uchun)
   $(".member-status").each(function () {

@@ -1,5 +1,3 @@
-console.log("FRONTEND JAVASCRIPT STARTS");
-
 // Menyuda ochiq turgan sahifani belgilash
 $(function () {
   $(".menu a").each(function () {

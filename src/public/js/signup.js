@@ -1,5 +1,3 @@
-console.log("Signup frontend javascript file");
-
 $(function () {
   const preview = $(".image-preview");
   const frame = $(".upload-img-frame");

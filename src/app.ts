@@ -19,7 +19,6 @@ const store = new MongoDBStore({
 /** 1-ENTRANCE **/
 
 const app = express();
-console.log("__dirname:", __dirname);
 
 app.use(express.static(path.join(__dirname, "public"))); // public papkasini static folder qildik
 app.use(express.urlencoded({ extended: true })); // forma orqali kelgan datani o'qish

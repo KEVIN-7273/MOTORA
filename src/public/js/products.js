@@ -1,5 +1,3 @@
-console.log("Products frontend javascript file");
-
 $(function () {
   // "+ Add product" formani ochadi, "Cancel" yopadi
   $("#process-btn").on("click", () => {
