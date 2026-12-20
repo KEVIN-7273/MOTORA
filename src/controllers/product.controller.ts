@@ -2,10 +2,12 @@ import { Request, Response } from "express";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import { T } from "../libs/types/common";
 import ProductService from "../models/Product.service";
+import VehicleService from "../models/Vehicle.service";
 import { AdminRequest } from "../libs/types/member";
 import { ProductInput } from "../libs/types/product";
 
 const productService = new ProductService();
+const vehicleService = new VehicleService();
 
 const productController: T = {};
 
@@ -17,7 +19,8 @@ productController.getAllProducts = async (req: Request, res: Response) => {
   try {
     console.log("getAllProducts");
     const data = await productService.getAllProducts();
-    res.render("products", { products: data });
+    const vehicles = await vehicleService.getAllVehicles(); // forma uchun mashinalar ro'yxati
+    res.render("products", { products: data, vehicles: vehicles });
   } catch (err) {
     console.log("Error, getAllProducts:", err);
     if (err instanceof Errors) {

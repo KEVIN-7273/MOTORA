@@ -10,6 +10,86 @@ $(function () {
     $("#process-btn").show();
   });
 
+  // Mashina tanlash: qidiruv va tanlanganlar soni (forma va oynada bir xil ishlaydi)
+  const updateCount = (field) => {
+    const count = field.find(".vehicle-check:checked").length;
+    field
+      .find(".vehicle-count")
+      .text(count ? `${count} selected` : "0 selected · none = universal");
+  };
+
+  $(".vehicle-search").on("input", function () {
+    const field = $(this).closest(".vehicle-field");
+    const query = $(this).val().trim().toLowerCase();
+    field.find(".vehicle-option").each(function () {
+      $(this).toggle($(this).data("search").includes(query));
+    });
+    field.find(".vehicle-group").each(function () {
+      $(this).toggle($(this).find(".vehicle-option:visible").length > 0);
+    });
+  });
+
+  $(".vehicle-check").on("change", function () {
+    updateCount($(this).closest(".vehicle-field"));
+  });
+
+  // Jadvaldagi mashina belgilari (text() - HTML sifatida emas, xavfsiz)
+  const renderChips = (cell, labels) => {
+    const chips = cell.find(".vchips").empty();
+    if (!labels.length) {
+      chips.append($("<span>", { class: "vchip vchip-muted", text: "Universal" }));
+    }
+    labels.slice(0, 2).forEach((label) => {
+      chips.append($("<span>", { class: "vchip", text: label }));
+    });
+    if (labels.length > 2) {
+      chips.append($("<span>", { class: "vchip vchip-more", text: `+${labels.length - 2}` }));
+    }
+  };
+
+  // Jadvaldagi "Edit": shu mahsulotning mashinalarini oynada tahrirlash
+  const dialog = $("#vehicle-dialog");
+  let editingButton = null;
+
+  $(".vehicle-edit-btn").on("click", function () {
+    editingButton = $(this);
+    const selected = String(editingButton.data("vehicles") || "")
+      .split(",")
+      .filter(Boolean);
+    dialog.find(".vehicle-check").each(function () {
+      this.checked = selected.includes(this.value);
+    });
+    dialog.find(".vehicle-search").val("").trigger("input");
+    dialog
+      .find(".vehicle-dialog-product")
+      .text(editingButton.closest("tr").find(".cell-title").text());
+    updateCount(dialog.find(".vehicle-field"));
+    dialog.get(0).showModal();
+  });
+
+  $("#vehicle-cancel-btn").on("click", () => dialog.get(0).close());
+
+  $("#vehicle-save-btn").on("click", async function () {
+    const checked = dialog.find(".vehicle-check:checked");
+    const ids = checked.map((i, el) => el.value).get();
+    const labels = checked.map((i, el) => $(el).data("label")).get();
+    const saveBtn = $(this).prop("disabled", true);
+    try {
+      const response = await axios.post(
+        `/admin/product/${editingButton.data("id")}`,
+        { productVehicles: ids },
+      );
+      if (!response.data?.data) throw new Error("Update failed");
+      editingButton.data("vehicles", ids.join(","));
+      renderChips(editingButton.closest(".vehicle-cell"), labels);
+      dialog.get(0).close();
+    } catch (err) {
+      alert("Product update failed!"); // jadvalda eski holat qoladi
+    } finally {
+      saveBtn.prop("disabled", false);
+    }
+  });
+
   // Jadvaldagi status: eski qiymat eslab qolinadi (xato bo'lsa qaytarish uchun)
   $(".status-select").each(function () {
     $(this).data("prev", $(this).val());
