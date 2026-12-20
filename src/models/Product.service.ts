@@ -11,12 +11,17 @@ import { shapeIntoMongooseObjectId } from "../libs/utils/config";
 import ProductModel from "../schema/Product.model";
 import VehicleModel from "../schema/Vehicle.model";
 import mongoose from "mongoose";
+import ViewService from "./View.service";
+import { ViewGroup } from "../libs/enums/view.enum";
+import { ViewInput } from "../libs/types/view";
 
 class ProductService {
   private readonly productModel;
+  private readonly viewService;
 
   constructor() {
     this.productModel = ProductModel;
+    this.viewService = new ViewService();
   }
 
   // Tanlangan mashina id'larini massivga keltiradi va bazada borligini tekshiradi
@@ -101,7 +106,22 @@ class ProductService {
       .exec();
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
 
-    // TODO: login qilgan a'zo birinchi marta ko'rsa - view log yoziladi
+    if (memberId) {
+      const input: ViewInput = {
+        viewGroup: ViewGroup.PRODUCT,
+        memberId: shapeIntoMongooseObjectId(memberId), // token'dan matn bo'lib keladi
+        viewRefId: productId,
+      };
+      const isFirstView = await this.viewService.insertMemberView(input);
+
+      if (isFirstView) {
+        // DB: a'zo productni birinchi marta ko'rdi - productViews 1 ga oshiriladi
+        await this.productModel
+          .updateOne({ _id: productId }, { $inc: { productViews: 1 } })
+          .exec();
+        result.productViews += 1; // javob ham yangilanadi (populate saqlanadi)
+      }
+    }
 
     return result as Product;
   }
