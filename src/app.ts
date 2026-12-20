@@ -8,6 +8,7 @@ import { MORGAN_FORMAT } from "./libs/utils/config";
 import session from "express-session";
 import ConnectMongoDB from "connect-mongodb-session";
 import { T } from "./libs/types/common";
+import cookieParser from "cookie-parser";
 
 const MongoDBStore = ConnectMongoDB(session);
 // DB: sessionlar MongoDB'dagi "sessions" kolleksiyasida saqlanadi
@@ -23,6 +24,7 @@ const app = express();
 app.use(express.static(path.join(__dirname, "public"))); // public papkasini static folder qildik
 app.use(express.urlencoded({ extended: true })); // forma orqali kelgan datani o'qish
 app.use(express.json()); // REST API body'da kelgan JSON datani o'qish
+app.use(cookieParser()); // so'rovdagi cookie'larni (accessToken) o'qish
 app.use(morgan(MORGAN_FORMAT)); // har bir so'rovni konsolga yozish
 
 /** 2-SESSIONS **/

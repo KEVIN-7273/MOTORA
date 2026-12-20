@@ -3,8 +3,9 @@ import { T } from "../libs/types/common";
 import MemberService from "../models/Member.service";
 import { LoginInput, Member, MemberInput } from "../libs/types/member";
 import { MemberType } from "../libs/enums/member.enum";
-import Errors from "../libs/Errors";
+import Errors, { HttpCode } from "../libs/Errors";
 import AuthService from "../models/Auth.service";
+import { AUTH_TIMER } from "../libs/utils/config";
 
 const memberService = new MemberService();
 const authService = new AuthService();
@@ -19,9 +20,14 @@ memberController.signup = async (req: Request, res: Response) => {
 
     const result: Member = await memberService.signup(input);
     const token = await authService.createToken(result);
-    // TODO: TOKENS AUTHENTICATION
 
-    res.json({ member: result });
+    // token faqat httpOnly cookie'da yuboriladi - sahifadagi JS uni o'qiy olmaydi
+    res.cookie("accessToken", token, {
+      maxAge: AUTH_TIMER * 3600 * 1000, // 24 soat (ms)
+      httpOnly: true,
+    });
+
+    res.status(HttpCode.CREATED).json({ member: result });
   } catch (err) {
     console.log("Error, signup:", err);
     if (err instanceof Errors) {
@@ -39,9 +45,14 @@ memberController.login = async (req: Request, res: Response) => {
 
     const result = await memberService.login(input);
     const token = await authService.createToken(result);
-    // TODO: TOKENS AUTHENTICATION
 
-    res.json({ member: result });
+    // token faqat httpOnly cookie'da yuboriladi - sahifadagi JS uni o'qiy olmaydi
+    res.cookie("accessToken", token, {
+      maxAge: AUTH_TIMER * 3600 * 1000, // 24 soat (ms)
+      httpOnly: true,
+    });
+
+    res.status(HttpCode.OK).json({ member: result });
   } catch (err) {
     console.log("Error, login:", err);
     if (err instanceof Errors) {
