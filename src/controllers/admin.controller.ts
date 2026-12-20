@@ -4,6 +4,7 @@ import MemberService from "../models/Member.service";
 import { AdminRequest, LoginInput, MemberInput } from "../libs/types/member";
 import { MemberType } from "../libs/enums/member.enum";
 import Errors, { HttpCode, Message } from "../libs/Errors";
+import { toUrlPath } from "../libs/utils/uploader";
 
 const memberService = new MemberService();
 
@@ -47,7 +48,7 @@ adminController.processSignup = async (req: AdminRequest, res: Response) => {
     if (!file) throw new Errors(HttpCode.BAD_REQUEST, Message.NO_IMAGE);
 
     const newMember: MemberInput = req.body;
-    newMember.memberImage = file.path;
+    newMember.memberImage = toUrlPath(file.path);
     newMember.memberType = MemberType.ADMIN;
 
     const result = await memberService.processSignup(newMember);

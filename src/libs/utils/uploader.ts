@@ -33,4 +33,7 @@ const makeUploader = (address: string) => {
   return multer({ storage: storage, fileFilter: imageFilter });
 };
 
+// Windows'da multer yo'lni "uploads\\members\\x.png" qilib beradi - URL uchun "/" ga almashtiriladi
+export const toUrlPath = (filePath: string) => filePath.replace(/\\/g, "/");
+
 export default makeUploader;

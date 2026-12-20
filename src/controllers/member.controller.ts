@@ -12,6 +12,7 @@ import { MemberType } from "../libs/enums/member.enum";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import AuthService from "../models/Auth.service";
 import { AUTH_TIMER } from "../libs/utils/config";
+import { toUrlPath } from "../libs/utils/uploader";
 
 const memberService = new MemberService();
 const authService = new AuthService();
@@ -125,7 +126,7 @@ memberController.updateMember = async (req: ExtendedRequest, res: Response) => {
     console.log("updateMember");
     const input: MemberUpdateInput = req.body;
     // rasm yo'li faqat yuklangan fayldan olinadi, body'dagi matn hisobga olinmaydi
-    input.memberImage = req.file ? req.file.path : undefined;
+    input.memberImage = req.file ? toUrlPath(req.file.path) : undefined;
 
     const result = await memberService.updateMember(req.member, input);
 

@@ -5,6 +5,7 @@ import ProductService from "../models/Product.service";
 import VehicleService from "../models/Vehicle.service";
 import { AdminRequest } from "../libs/types/member";
 import { ProductInput } from "../libs/types/product";
+import { toUrlPath } from "../libs/utils/uploader";
 
 const productService = new ProductService();
 const vehicleService = new VehicleService();
@@ -41,7 +42,7 @@ productController.createNewProduct = async (
       throw new Errors(HttpCode.BAD_REQUEST, Message.NO_IMAGE);
 
     const data: ProductInput = req.body;
-    data.productImages = req.files.map((ele) => ele.path);
+    data.productImages = req.files.map((ele) => toUrlPath(ele.path));
 
     await productService.createNewProduct(data);
 
