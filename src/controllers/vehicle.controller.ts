@@ -11,6 +11,22 @@ const vehicleController: T = {};
 
 /** SPA */
 
+vehicleController.getVehicles = async (req: Request, res: Response) => {
+  try {
+    console.log("getVehicles");
+    const result = await vehicleService.getVehicles();
+
+    res.status(HttpCode.OK).json(result);
+  } catch (err) {
+    console.log("Error, getVehicles:", err);
+    if (err instanceof Errors) {
+      res.status(err.code).json({ code: err.code, message: err.message });
+    } else {
+      res.status(Errors.standard.code).json(Errors.standard);
+    }
+  }
+};
+
 /** SSR */
 
 vehicleController.getAllVehicles = async (req: Request, res: Response) => {

@@ -4,6 +4,7 @@ import memberController from "./controllers/member.controller";
 import makeUploader from "./libs/utils/uploader";
 import productController from "./controllers/product.controller";
 import orderController from "./controllers/order.controller";
+import vehicleController from "./controllers/vehicle.controller";
 
 /** Member **/
 router.get("/member/store", memberController.getStore);
@@ -36,6 +37,9 @@ router.get(
   memberController.retrieveAuth,
   productController.getProduct,
 );
+
+/** Vehicle **/
+router.get("/vehicle/all", vehicleController.getVehicles);
 
 /** Order **/
 router.post(

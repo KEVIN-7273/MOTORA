@@ -16,6 +16,17 @@ class VehicleService {
 
   /** SPA */
 
+  public async getVehicles(): Promise<Vehicle[]> {
+    // DB: mashina tanlagichi uchun barcha mashinalar (faqat brand, model, yil) olinadi
+    const result = await this.vehicleModel
+      .find({}, { vehicleBrand: 1, vehicleModel: 1, vehicleYear: 1 })
+      .sort({ vehicleBrand: 1, vehicleModel: 1, vehicleYear: -1 })
+      .collation({ locale: "en", strength: 2 })
+      .lean()
+      .exec();
+    return result as Vehicle[];
+  }
+
   /** SSR */
 
   public async getAllVehicles(): Promise<Vehicle[]> {
