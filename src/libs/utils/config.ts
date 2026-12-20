@@ -6,6 +6,9 @@ export const AUTH_TIMER = 24;
 export const DELIVERY_FEE = 5;
 export const FREE_DELIVERY_FROM = 100;
 
+// CORS: cookie bilan so'rov yuborishiga ruxsat berilgan frontend manzillari
+export const CLIENT_URLS = ["http://localhost:3002"];
+
 export const MORGAN_FORMAT = `:method :url :response-time [:status] \n`;
 
 // URL'dan kelgan matn ko'rinishidagi id'ni MongoDB ObjectId'ga aylantiradi

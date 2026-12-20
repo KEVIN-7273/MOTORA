@@ -3,12 +3,13 @@ import path from "path";
 import router from "./router";
 import routerAdmin from "./router-admin";
 import morgan from "morgan";
-import { MORGAN_FORMAT } from "./libs/utils/config";
+import { CLIENT_URLS, MORGAN_FORMAT } from "./libs/utils/config";
 
 import session from "express-session";
 import ConnectMongoDB from "connect-mongodb-session";
 import { T } from "./libs/types/common";
 import cookieParser from "cookie-parser";
+import cors from "cors";
 
 const MongoDBStore = ConnectMongoDB(session);
 // DB: sessionlar MongoDB'dagi "sessions" kolleksiyasida saqlanadi
@@ -25,6 +26,7 @@ app.use(express.static(path.join(__dirname, "public"))); // public papkasini sta
 app.use("/uploads", express.static(path.join(__dirname, "../uploads"))); // yuklangan rasmlarni brauzerga ochish
 app.use(express.urlencoded({ extended: true })); // forma orqali kelgan datani o'qish
 app.use(express.json()); // REST API body'da kelgan JSON datani o'qish
+app.use(cors({ credentials: true, origin: CLIENT_URLS })); // faqat o'zimizning frontend cookie bilan so'rov yubora oladi
 app.use(cookieParser()); // so'rovdagi cookie'larni (accessToken) o'qish
 app.use(morgan(MORGAN_FORMAT)); // har bir so'rovni konsolga yozish
 
