@@ -8,7 +8,6 @@ import {
 } from "../libs/types/order";
 import { T } from "../libs/types/common";
 import Errors, { HttpCode, Message } from "../libs/Errors";
-import { MemberStatus } from "../libs/enums/member.enum";
 import { ProductStatus } from "../libs/enums/product.enum";
 import { OrderStatus } from "../libs/enums/order.enum";
 import {
@@ -19,7 +18,6 @@ import {
 import OrderModel from "../schema/Order.model";
 import OrderItemModel from "../schema/OrderItem.model";
 import ProductModel from "../schema/Product.model";
-import MemberModel from "../schema/Member.model";
 import MemberService from "./Member.service";
 
 const MAX_ORDER_LINES = 50;
@@ -50,7 +48,7 @@ class OrderService {
     const memberId = shapeIntoMongooseObjectId(member._id);
     const quantities = this.parseOrderInput(input);
 
-    await this.ensureActiveMember(memberId);
+    await this.memberService.checkActiveMember(memberId);
 
     // DB: savatdagi productlar bazadan olinadi - narx va ombor faqat shu yerdan
     const productIds = [...quantities.keys()].map((id) =>
@@ -160,7 +158,7 @@ class OrderService {
     if (!fromStatus)
       throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
 
-    await this.ensureActiveMember(memberId);
+    await this.memberService.checkActiveMember(memberId);
 
     // DB: status faqat to'g'ri eski statusdan o'zgaradi (atomik) - ikki marta "to'lash" o'tmaydi
     const result = await this.orderModel
@@ -218,17 +216,6 @@ class OrderService {
       }
       taken.push({ productId: item.productId, quantity: item.itemQuantity });
     }
-  }
-
-  private async ensureActiveMember(
-    memberId: mongoose.Types.ObjectId,
-  ): Promise<void> {
-    // DB: a'zo hali ham ACTIVE ekani tekshiriladi (token amal qilib turganda BLOCK bo'lgan bo'lishi mumkin)
-    const isActive = await MemberModel.exists({
-      _id: memberId,
-      memberStatus: MemberStatus.ACTIVE,
-    });
-    if (!isActive) throw new Errors(HttpCode.FORBIDDEN, Message.BLOCKED_USER);
   }
 
   // body'ni tekshiradi va bir xil productlarni birlashtiradi: productId -> umumiy soni

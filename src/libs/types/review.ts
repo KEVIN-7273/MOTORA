@@ -9,3 +9,15 @@ export interface Review {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface ReviewInput {
+  productId: string;
+  reviewRating: number;
+  reviewContent?: string;
+}
+
+export interface ReviewInquiry {
+  productId: string;
+  page: number;
+  limit: number;
+}

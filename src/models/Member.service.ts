@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import MemberModel from "../schema/Member.model";
 import {
   LoginInput,
@@ -83,6 +84,17 @@ class MemberService {
 
     // DB: a'zoning to'liq ma'lumoti (parolsiz) qayta olinadi
     return (await this.memberModel.findById(member._id).lean().exec())!;
+  }
+
+  public async checkActiveMember(
+    memberId: mongoose.Types.ObjectId,
+  ): Promise<void> {
+    // DB: a'zo hali ham ACTIVE ekani tekshiriladi (token amal qilib turganda BLOCK bo'lgan bo'lishi mumkin)
+    const isActive = await this.memberModel.exists({
+      _id: memberId,
+      memberStatus: MemberStatus.ACTIVE,
+    });
+    if (!isActive) throw new Errors(HttpCode.FORBIDDEN, Message.BLOCKED_USER);
   }
 
   public async getMemberDetail(member: Member): Promise<Member> {

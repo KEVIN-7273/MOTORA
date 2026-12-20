@@ -25,6 +25,9 @@ export enum Message {
   INVALID_QUERY = "Invalid query parameters!",
   INVALID_ORDER = "Invalid order items!",
   NOT_ENOUGH_STOCK = "Not enough stock for some items!",
+  INVALID_REVIEW = "Invalid review data!",
+  NOT_PURCHASED = "You can review only products you have received!",
+  REVIEW_EXISTS = "You have already reviewed this product!",
 }
 
 class Errors extends Error {

@@ -5,6 +5,7 @@ import makeUploader from "./libs/utils/uploader";
 import productController from "./controllers/product.controller";
 import orderController from "./controllers/order.controller";
 import vehicleController from "./controllers/vehicle.controller";
+import reviewController from "./controllers/review.controller";
 
 /** Member **/
 router.get("/member/store", memberController.getStore);
@@ -57,5 +58,13 @@ router.post(
   memberController.verifyAuth,
   orderController.updateOrder,
 );
+
+/** Review **/
+router.post(
+  "/review/create",
+  memberController.verifyAuth,
+  reviewController.createReview,
+);
+router.get("/review/all", reviewController.getReviews);
 
 export default router;
