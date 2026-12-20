@@ -23,6 +23,7 @@ export enum Message {
   NOT_AUTHENTICATED = "You are not authenticated, Please login first!",
   NO_IMAGE = "Please upload an image!",
   INVALID_QUERY = "Invalid query parameters!",
+  INVALID_BODY = "Invalid request body!",
   INVALID_ORDER = "Invalid order items!",
   NOT_ENOUGH_STOCK = "Not enough stock for some items!",
   INVALID_REVIEW = "Invalid review data!",
