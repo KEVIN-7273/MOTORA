@@ -4,8 +4,10 @@ import MemberService from "../models/Member.service";
 import { LoginInput, Member, MemberInput } from "../libs/types/member";
 import { MemberType } from "../libs/enums/member.enum";
 import Errors from "../libs/Errors";
+import AuthService from "../models/Auth.service";
 
 const memberService = new MemberService();
+const authService = new AuthService();
 
 const memberController: T = {};
 
@@ -16,6 +18,7 @@ memberController.signup = async (req: Request, res: Response) => {
     input.memberType = MemberType.USER; // React orqali faqat USER ro'yxatdan o'tadi
 
     const result: Member = await memberService.signup(input);
+    const token = await authService.createToken(result);
     // TODO: TOKENS AUTHENTICATION
 
     res.json({ member: result });
@@ -35,6 +38,7 @@ memberController.login = async (req: Request, res: Response) => {
     const input: LoginInput = req.body;
 
     const result = await memberService.login(input);
+    const token = await authService.createToken(result);
     // TODO: TOKENS AUTHENTICATION
 
     res.json({ member: result });
