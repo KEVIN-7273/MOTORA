@@ -4,7 +4,9 @@ import { T } from "../libs/types/common";
 import ProductService from "../models/Product.service";
 import VehicleService from "../models/Vehicle.service";
 import { AdminRequest } from "../libs/types/member";
-import { ProductInput } from "../libs/types/product";
+import { ProductInput, ProductInquiry } from "../libs/types/product";
+import { ProductCategory } from "../libs/enums/product.enum";
+import mongoose from "mongoose";
 import { toUrlPath } from "../libs/utils/uploader";
 
 const productService = new ProductService();
@@ -13,6 +15,65 @@ const vehicleService = new VehicleService();
 const productController: T = {};
 
 /** SPA */
+
+const PRODUCT_ORDERS = [
+  "createdAt",
+  "productPrice",
+  "productViews",
+  "productRating",
+];
+
+productController.getProducts = async (req: Request, res: Response) => {
+  try {
+    console.log("getProducts");
+    const { page, limit, order, productCategory, search, vehicleId } =
+      req.query;
+
+    // noto'g'ri yoki berilmagan qiymatlar o'rniga standart qiymat olinadi
+    const pageNum = Math.floor(Number(page));
+    const limitNum = Math.floor(Number(limit));
+    const inquiry: ProductInquiry = {
+      order: PRODUCT_ORDERS.includes(String(order))
+        ? String(order)
+        : "createdAt",
+      page:
+        Number.isSafeInteger(pageNum) && pageNum >= 1
+          ? Math.min(pageNum, 10000)
+          : 1,
+      limit:
+        Number.isSafeInteger(limitNum) && limitNum >= 1
+          ? Math.min(limitNum, 50)
+          : 8,
+    };
+
+    if (productCategory) {
+      if (
+        !Object.values(ProductCategory).includes(
+          productCategory as ProductCategory,
+        )
+      )
+        throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_QUERY);
+      inquiry.productCategory = productCategory as ProductCategory;
+    }
+    if (vehicleId) {
+      if (!mongoose.isValidObjectId(vehicleId))
+        throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_QUERY);
+      inquiry.vehicleId = String(vehicleId);
+    }
+    if (search && String(search).trim()) inquiry.search = String(search).trim();
+
+    const result = await productService.getProducts(inquiry);
+
+    res.status(HttpCode.OK).json(result);
+  } catch (err) {
+    console.log("Error, getProducts:", err);
+    if (err instanceof Errors) {
+      res.status(err.code).json({ code: err.code, message: err.message });
+    } else {
+      res.status(Errors.standard.code).json(Errors.standard);
+    }
+  }
+};
 
 /** SSR */
 

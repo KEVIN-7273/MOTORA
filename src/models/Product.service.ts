@@ -2,8 +2,11 @@ import Errors, { HttpCode, Message } from "../libs/Errors";
 import {
   Product,
   ProductInput,
+  ProductInquiry,
   ProductUpdateInput,
 } from "../libs/types/product";
+import { ProductStatus } from "../libs/enums/product.enum";
+import { T } from "../libs/types/common";
 import { shapeIntoMongooseObjectId } from "../libs/utils/config";
 import ProductModel from "../schema/Product.model";
 import VehicleModel from "../schema/Vehicle.model";
@@ -30,6 +33,55 @@ class ProductService {
   }
 
   /** SPA */
+
+  public async getProducts(inquiry: ProductInquiry): Promise<Product[]> {
+    const match: T = { productStatus: ProductStatus.PROCESS };
+    const conditions: T[] = [];
+
+    if (inquiry.productCategory)
+      match.productCategory = inquiry.productCategory;
+
+    if (inquiry.search) {
+      // maxsus belgilar ekranlanadi - "(" kabi belgilar regex xatosi bermaydi
+      const escaped = inquiry.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(escaped, "i");
+      conditions.push({
+        $or: [
+          { productName: regex },
+          { productBrand: regex },
+          { productPartNumber: regex },
+        ],
+      });
+    }
+
+    if (inquiry.vehicleId) {
+      // tanlangan mashinaga mos productlar + universal (mashina ro'yxati bo'sh) productlar
+      conditions.push({
+        $or: [
+          { productVehicles: shapeIntoMongooseObjectId(inquiry.vehicleId) },
+          { productVehicles: { $size: 0 } },
+        ],
+      });
+    }
+    if (conditions.length) match.$and = conditions;
+
+    const sort: T =
+      inquiry.order === "productPrice"
+        ? { productPrice: 1, _id: 1 }
+        : { [inquiry.order]: -1, _id: -1 };
+
+    // DB: sotuvdagi (PROCESS) productlar filtrlanadi, saralanadi va sahifalab olinadi
+    const result = await this.productModel
+      .aggregate([
+        { $match: match },
+        { $sort: sort },
+        { $skip: (inquiry.page - 1) * inquiry.limit },
+        { $limit: inquiry.limit },
+      ])
+      .exec();
+
+    return result;
+  }
 
   /** SSR */
 
