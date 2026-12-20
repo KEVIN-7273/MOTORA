@@ -1,0 +1,66 @@
+<%- include('includes/header') %>
+<script src="/js/vehicles.js"></script>
+
+<main class="content">
+  <div class="content-head">
+    <div>
+      <h1>Vehicles</h1>
+      <p>Cars that spare parts can be matched to</p>
+    </div>
+  </div>
+
+  <form
+    class="vehicle-bar rise"
+    onsubmit="return validateVehicleForm(this);"
+    action="/admin/vehicle/create"
+    method="POST"
+  >
+    <input class="vehicle-brand" type="text" name="vehicleBrand" placeholder="Brand (Hyundai)" list="brand-list" autocomplete="off" />
+    <input class="vehicle-model" type="text" name="vehicleModel" placeholder="Model (Sonata)" />
+    <input class="vehicle-year" type="number" name="vehicleYear" placeholder="Year (2020)" min="1950" max="<%= new Date().getFullYear() + 1 %>" step="1" />
+    <button class="btn-main" type="submit">+ Add vehicle</button>
+    <datalist id="brand-list">
+      <% [...new Set(vehicles.map((vehicle) => vehicle.vehicleBrand))].forEach((brand) => { %>
+      <option value="<%= brand %>"></option>
+      <% }) %>
+    </datalist>
+  </form>
+
+  <div class="table-card rise delay-1">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="num-col">#</th>
+          <th>BRAND</th>
+          <th>MODEL</th>
+          <th>YEAR</th>
+          <th>ADDED</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!vehicles.length) { %>
+        <tr>
+          <td class="empty" colspan="6">No vehicles yet</td>
+        </tr>
+        <% } %>
+        <% vehicles.forEach((vehicle, index) => { %>
+        <tr class="vehicle-row" id="<%= vehicle._id %>">
+          <td class="num-col"><%= index + 1 %></td>
+          <td class="cell-title" data-field="vehicleBrand"><%= vehicle.vehicleBrand %></td>
+          <td data-field="vehicleModel"><%= vehicle.vehicleModel %></td>
+          <td data-field="vehicleYear"><%= vehicle.vehicleYear %></td>
+          <td><%= new Date(vehicle.createdAt).toLocaleDateString("en-CA") %></td>
+          <td class="row-actions">
+            <button class="btn-link edit-btn" type="button">Edit</button>
+            <button class="btn-link save-btn" type="button" hidden>Save</button>
+            <button class="btn-link cancel-btn" type="button" hidden>Cancel</button>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<%- include('includes/footer') %>
