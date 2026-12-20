@@ -20,3 +20,10 @@ export interface Order {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface OrderItemInput {
+  itemQuantity: number;
+  itemPrice: number;
+  productId: mongoose.Types.ObjectId;
+  orderId?: mongoose.Types.ObjectId;
+}
