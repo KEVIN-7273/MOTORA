@@ -1,0 +1,22 @@
+import mongoose from "mongoose";
+import { OrderStatus } from "../enums/order.enum";
+
+export interface OrderItem {
+  _id: mongoose.Types.ObjectId;
+  itemQuantity: number;
+  itemPrice: number;
+  orderId: mongoose.Types.ObjectId;
+  productId: mongoose.Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Order {
+  _id: mongoose.Types.ObjectId;
+  orderTotal: number;
+  orderDelivery: number;
+  orderStatus: OrderStatus;
+  memberId: mongoose.Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+}
