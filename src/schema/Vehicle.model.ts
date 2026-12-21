@@ -19,7 +19,6 @@ const vehicleSchema = new Schema<Vehicle>(
       type: Number,
       required: true,
       validate: {
-        // butun son, 1950 dan keyingi yilgacha (keyingi yil modellari ham bo'lishi mumkin)
         validator: (year: number) =>
           Number.isInteger(year) &&
           year >= 1950 &&
@@ -28,14 +27,14 @@ const vehicleSchema = new Schema<Vehicle>(
       },
     },
   },
-  { timestamps: true }, // createdAt, updatedAt
+  { timestamps: true },
 );
 
 vehicleSchema.index(
   { vehicleBrand: 1, vehicleModel: 1, vehicleYear: 1 },
   {
-    unique: true, // bitta mashina (brand + model + yil) ikki marta kiritilmaydi
-    collation: { locale: "en", strength: 2 }, // katta-kichik harf farqlanmaydi
+    unique: true,
+    collation: { locale: "en", strength: 2 },
   },
 );
 

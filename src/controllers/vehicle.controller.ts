@@ -9,8 +9,6 @@ const vehicleService = new VehicleService();
 
 const vehicleController: T = {};
 
-/** SPA */
-
 vehicleController.getVehicles = async (req: Request, res: Response) => {
   try {
     console.log("getVehicles");
@@ -26,8 +24,6 @@ vehicleController.getVehicles = async (req: Request, res: Response) => {
     }
   }
 };
-
-/** SSR */
 
 vehicleController.getAllVehicles = async (req: Request, res: Response) => {
   try {

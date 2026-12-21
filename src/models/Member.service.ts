@@ -18,10 +18,7 @@ class MemberService {
     this.memberModel = MemberModel;
   }
 
-  /** SPA */
-
   public async getStore(): Promise<Member> {
-    // DB: do'kon egasi (ADMIN) olinadi - faqat do'konning ochiq ma'lumotlari
     const result = await this.memberModel
       .findOne(
         { memberType: MemberType.ADMIN },
@@ -45,7 +42,6 @@ class MemberService {
     input.memberPassword = await bcrypt.hash(input.memberPassword, salt);
 
     try {
-      // DB: members kolleksiyasiga yangi USER yoziladi (nick/phone takrorlansa xato)
       const result = await this.memberModel.create(input);
       const member = result.toJSON() as Member;
       member.memberPassword = "";
@@ -57,7 +53,6 @@ class MemberService {
   }
 
   public async login(input: LoginInput): Promise<Member> {
-    // DB: nick bo'yicha o'chirilmagan (DELETE emas) a'zo qidiriladi, nick, parol (hash) va status olinadi
     const member = await this.memberModel
       .findOne(
         {
@@ -77,19 +72,16 @@ class MemberService {
       throw new Errors(HttpCode.UNAUTHORIZED, Message.WRONG_PASSWORD);
     }
 
-    // BLOCK paroldan keyin tekshiriladi: parolni bilmagan odamga hisob holati ochilmaydi
     if (member.memberStatus === MemberStatus.BLOCK) {
       throw new Errors(HttpCode.FORBIDDEN, Message.BLOCKED_USER);
     }
 
-    // DB: a'zoning to'liq ma'lumoti (parolsiz) qayta olinadi
     return (await this.memberModel.findById(member._id).lean().exec())!;
   }
 
   public async checkActiveMember(
     memberId: mongoose.Types.ObjectId,
   ): Promise<void> {
-    // DB: a'zo hali ham ACTIVE ekani tekshiriladi (token amal qilib turganda BLOCK bo'lgan bo'lishi mumkin)
     const isActive = await this.memberModel.exists({
       _id: memberId,
       memberStatus: MemberStatus.ACTIVE,
@@ -99,7 +91,6 @@ class MemberService {
 
   public async getMemberDetail(member: Member): Promise<Member> {
     const memberId = shapeIntoMongooseObjectId(member._id);
-    // DB: token'dagi id bo'yicha faqat ACTIVE a'zo olinadi (BLOCK/DELETE bo'lsa topilmaydi)
     const result = await this.memberModel
       .findOne({ _id: memberId, memberStatus: MemberStatus.ACTIVE })
       .lean()
@@ -115,11 +106,10 @@ class MemberService {
   ): Promise<Member> {
     const memberId = shapeIntoMongooseObjectId(member._id);
 
-    // faqat a'zo o'zi o'zgartira oladigan maydonlar olinadi (memberType, status, points, parol emas)
     const update: Partial<MemberUpdateInput> = {};
     const nick = input.memberNick?.trim();
     const phone = input.memberPhone?.trim();
-    if (nick) update.memberNick = nick; // bo'sh nick/telefon yozilmaydi
+    if (nick) update.memberNick = nick;
     if (phone) update.memberPhone = phone;
     if (typeof input.memberAddress === "string")
       update.memberAddress = input.memberAddress.trim();
@@ -129,7 +119,6 @@ class MemberService {
 
     let result;
     try {
-      // DB: faqat ACTIVE a'zoning ruxsat etilgan maydonlari yangilanadi
       result = await this.memberModel
         .findOneAndUpdate(
           { _id: memberId, memberStatus: MemberStatus.ACTIVE },
@@ -155,7 +144,6 @@ class MemberService {
   ): Promise<Member | null> {
     const memberId = shapeIntoMongooseObjectId(member._id);
 
-    // DB: faqat ACTIVE USER'ning ballari oshiriladi
     return await this.memberModel
       .findOneAndUpdate(
         {
@@ -171,7 +159,6 @@ class MemberService {
   }
 
   public async getTopUsers(): Promise<Member[]> {
-    // DB: eng ko'p balli 4 ta faol USER olinadi (faqat ochiq maydonlar - telefon, manzil chiqmaydi)
     const result = await this.memberModel
       .find(
         {
@@ -189,10 +176,7 @@ class MemberService {
     return result as Member[];
   }
 
-  /** SSR */
-
   public async processSignup(input: MemberInput): Promise<Member> {
-    // DB: bazada ADMIN bor-yo'qligi tekshiriladi (faqat bitta admin bo'ladi)
     const exist = await this.memberModel
       .findOne({ memberType: MemberType.ADMIN })
       .exec();
@@ -202,7 +186,6 @@ class MemberService {
     input.memberPassword = await bcrypt.hash(input.memberPassword, salt);
 
     try {
-      // DB: members kolleksiyasiga yangi ADMIN yoziladi
       const result = await this.memberModel.create(input);
       result.memberPassword = "";
       return result;
@@ -212,10 +195,9 @@ class MemberService {
   }
 
   public async processLogin(input: LoginInput): Promise<Member> {
-    // DB: nick bo'yicha faqat ADMIN qidiriladi, nick va parol (hash) olinadi
     const member = await this.memberModel
       .findOne(
-        { memberNick: input.memberNick, memberType: MemberType.ADMIN }, // faqat admin kira oladi
+        { memberNick: input.memberNick, memberType: MemberType.ADMIN },
         { memberNick: 1, memberPassword: 1 },
       )
       .exec();
@@ -229,12 +211,10 @@ class MemberService {
       throw new Errors(HttpCode.UNAUTHORIZED, Message.WRONG_PASSWORD);
     }
 
-    // DB: adminning to'liq ma'lumoti (parolsiz) qayta olinadi
     return (await this.memberModel.findById(member._id).exec())!;
   }
 
   public async hasAdmin(): Promise<boolean> {
-    // DB: bazada ADMIN bor-yo'qligi tekshiriladi (faqat true/false qaytadi)
     const exist = await this.memberModel
       .exists({ memberType: MemberType.ADMIN })
       .exec();
@@ -242,7 +222,6 @@ class MemberService {
   }
 
   public async getUsers(): Promise<Member[]> {
-    // DB: faqat USER turidagi a'zolar olinadi (admin kirmaydi), eng yangisi birinchi
     const result = await this.memberModel
       .find({ memberType: MemberType.USER })
       .sort({ createdAt: -1 })
@@ -254,7 +233,6 @@ class MemberService {
   public async updateChosenUser(input: MemberUpdateInput): Promise<Member> {
     let result;
     try {
-      // DB: faqat USER topilib, faqat statusi yangilanadi (memberType/parol o'zgarmaydi)
       result = await this.memberModel
         .findOneAndUpdate(
           {

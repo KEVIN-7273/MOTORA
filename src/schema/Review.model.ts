@@ -4,7 +4,7 @@ import { Review } from "../libs/types/review";
 const reviewSchema = new Schema<Review>(
   {
     reviewRating: {
-      type: Number, // 1 dan 5 gacha yulduz
+      type: Number,
       required: true,
       min: 1,
       max: 5,
@@ -32,12 +32,10 @@ const reviewSchema = new Schema<Review>(
       ref: "Product",
     },
   },
-  { timestamps: true }, // createdAt, updatedAt
+  { timestamps: true },
 );
 
-// bitta a'zo bitta productga faqat bitta sharh yozadi
 reviewSchema.index({ memberId: 1, productId: 1 }, { unique: true });
-// product sahifasida sharhlarni yangisidan boshlab tez olish uchun
 reviewSchema.index({ productId: 1, createdAt: -1 });
 
 export default mongoose.model<Review>("Review", reviewSchema);

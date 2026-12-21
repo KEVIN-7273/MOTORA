@@ -71,13 +71,13 @@ const productSchema = new Schema<Product>(
       default: 0,
     },
   },
-  { timestamps: true }, // createdAt, updatedAt
+  { timestamps: true },
 );
 
 productSchema.index(
   { productPartNumber: 1, productBrand: 1 },
-  { unique: true }, // bitta brendda bir xil artikl takrorlanmaydi
+  { unique: true },
 );
-productSchema.index({ productVehicles: 1 }); // mashina bo'yicha qidiruv uchun
+productSchema.index({ productVehicles: 1 });
 
 export default mongoose.model<Product>("Product", productSchema);

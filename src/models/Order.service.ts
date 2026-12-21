@@ -21,16 +21,14 @@ import ProductModel from "../schema/Product.model";
 import MemberService from "./Member.service";
 
 const MAX_ORDER_LINES = 50;
-const OBJECT_ID_PATTERN = /^[0-9a-fA-F]{24}$/; // faqat 24 belgili hex matn (son yoki obyekt emas)
+const OBJECT_ID_PATTERN = /^[0-9a-fA-F]{24}$/;
 
-// a'zo qila oladigan status o'zgarishlari: yangi status -> qaysi statusdan o'tish mumkin
 const ALLOWED_TRANSITIONS = new Map<unknown, OrderStatus>([
-  [OrderStatus.DELETE, OrderStatus.PAUSE], // bekor qilish
-  [OrderStatus.PROCESS, OrderStatus.PAUSE], // to'lash
-  [OrderStatus.FINISH, OrderStatus.PROCESS], // qabul qilganini tasdiqlash
+  [OrderStatus.DELETE, OrderStatus.PAUSE],
+  [OrderStatus.PROCESS, OrderStatus.PAUSE],
+  [OrderStatus.FINISH, OrderStatus.PROCESS],
 ]);
 
-// pul summalarini 2 xonagacha yaxlitlash (0.1 + 0.2 muammosi)
 const roundMoney = (value: number) => Math.round(value * 100) / 100;
 
 class OrderService {
@@ -50,7 +48,6 @@ class OrderService {
 
     await this.memberService.checkActiveMember(memberId);
 
-    // DB: savatdagi productlar bazadan olinadi - narx va ombor faqat shu yerdan
     const productIds = [...quantities.keys()].map((id) =>
       shapeIntoMongooseObjectId(id),
     );
@@ -69,7 +66,7 @@ class OrderService {
         throw new Errors(HttpCode.BAD_REQUEST, Message.NOT_ENOUGH_STOCK);
       return {
         itemQuantity: quantity,
-        itemPrice: product.productPrice, // mijoz yuborgan narx emas, bazadagi narx
+        itemPrice: product.productPrice,
         productId: product._id,
       };
     });
@@ -81,7 +78,6 @@ class OrderService {
 
     let newOrder;
     try {
-      // DB: orders kolleksiyasiga yangi buyurtma yoziladi (status: PAUSE)
       newOrder = await this.orderModel.create({
         orderTotal: roundMoney(amount + delivery),
         orderDelivery: delivery,
@@ -103,7 +99,6 @@ class OrderService {
   ): Promise<Order[]> {
     const memberId = shapeIntoMongooseObjectId(member._id);
 
-    // DB: a'zoning tanlangan statusdagi buyurtmalari itemlari va product ma'lumoti bilan olinadi
     const result = await this.orderModel
       .aggregate([
         { $match: { memberId: memberId, orderStatus: inquiry.orderStatus } },
@@ -124,7 +119,6 @@ class OrderService {
             let: { productIds: "$orderItems.productId" },
             pipeline: [
               { $match: { $expr: { $in: ["$_id", "$$productIds"] } } },
-              // sahifaga kerakli maydonlargina (ombor, views, mashinalar emas)
               {
                 $project: {
                   productName: 1,
@@ -160,7 +154,6 @@ class OrderService {
 
     await this.memberService.checkActiveMember(memberId);
 
-    // DB: status faqat to'g'ri eski statusdan o'zgaradi (atomik) - ikki marta "to'lash" o'tmaydi
     const result = await this.orderModel
       .findOneAndUpdate(
         {
@@ -183,15 +176,12 @@ class OrderService {
     return result as Order;
   }
 
-  // to'langan buyurtma itemlari ombordan ayiriladi; yetmasa hammasi orqaga qaytariladi
   private async takeFromStock(orderId: mongoose.Types.ObjectId): Promise<void> {
-    // DB: buyurtmaning itemlari olinadi
     const items = await this.orderItemModel.find({ orderId: orderId }).lean();
     const taken: { productId: mongoose.Types.ObjectId; quantity: number }[] =
       [];
 
     for (const item of items) {
-      // DB: omborda yetarli bo'lsagina productLeftCount kamaytiriladi (shartli, atomik)
       const update = await ProductModel.updateOne(
         { _id: item.productId, productLeftCount: { $gte: item.itemQuantity } },
         { $inc: { productLeftCount: -item.itemQuantity } },
@@ -199,13 +189,11 @@ class OrderService {
 
       if (update.modifiedCount !== 1) {
         for (const done of taken) {
-          // DB: oldin ayirilgan miqdorlar omborga qaytariladi
           await ProductModel.updateOne(
             { _id: done.productId },
             { $inc: { productLeftCount: done.quantity } },
           ).exec();
         }
-        // DB: buyurtma yana PAUSE holatiga qaytariladi
         await this.orderModel
           .updateOne(
             { _id: orderId, orderStatus: OrderStatus.PROCESS },
@@ -218,7 +206,6 @@ class OrderService {
     }
   }
 
-  // body'ni tekshiradi va bir xil productlarni birlashtiradi: productId -> umumiy soni
   private parseOrderInput(input: unknown): Map<string, number> {
     if (
       !Array.isArray(input) ||
@@ -231,7 +218,7 @@ class OrderService {
     for (const item of input as T[]) {
       const productId =
         typeof item?.productId === "string" ? item.productId.toLowerCase() : "";
-      const quantity = item?.itemQuantity; // faqat son (true, "2" kabi qiymatlar emas)
+      const quantity = item?.itemQuantity;
       if (
         !OBJECT_ID_PATTERN.test(productId) ||
         !Number.isInteger(quantity) ||
@@ -248,13 +235,11 @@ class OrderService {
     items: OrderItemInput[],
   ): Promise<void> {
     try {
-      // DB: buyurtma itemlari orderItems kolleksiyasiga bitta so'rovda yoziladi
       await this.orderItemModel.insertMany(
         items.map((item) => ({ ...item, orderId: orderId })),
       );
     } catch (err) {
       console.log("Error, model:recordOrderItems:", err);
-      // DB: itemlar yozilmadi - yarim buyurtma qolmasligi uchun order (va yozilgan itemlar) o'chiriladi
       await this.orderItemModel.deleteMany({ orderId: orderId }).exec();
       await this.orderModel.deleteOne({ _id: orderId }).exec();
       throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);

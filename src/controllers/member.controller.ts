@@ -39,14 +39,13 @@ memberController.signup = async (req: Request, res: Response) => {
   try {
     console.log("signup");
     const input: MemberInput = req.body;
-    input.memberType = MemberType.USER; // React orqali faqat USER ro'yxatdan o'tadi
+    input.memberType = MemberType.USER;
 
     const result: Member = await memberService.signup(input);
     const token = await authService.createToken(result);
 
-    // token faqat httpOnly cookie'da yuboriladi - sahifadagi JS uni o'qiy olmaydi
     res.cookie("accessToken", token, {
-      maxAge: AUTH_TIMER * 3600 * 1000, // 24 soat (ms)
+      maxAge: AUTH_TIMER * 3600 * 1000,
       httpOnly: true,
     });
 
@@ -69,9 +68,8 @@ memberController.login = async (req: Request, res: Response) => {
     const result = await memberService.login(input);
     const token = await authService.createToken(result);
 
-    // token faqat httpOnly cookie'da yuboriladi - sahifadagi JS uni o'qiy olmaydi
     res.cookie("accessToken", token, {
-      maxAge: AUTH_TIMER * 3600 * 1000, // 24 soat (ms)
+      maxAge: AUTH_TIMER * 3600 * 1000,
       httpOnly: true,
     });
 
@@ -89,7 +87,6 @@ memberController.login = async (req: Request, res: Response) => {
 memberController.logout = (req: ExtendedRequest, res: Response) => {
   try {
     console.log("logout");
-    // cookie qo'yilgandagi parametrlar bilan o'chiriladi
     res.clearCookie("accessToken", { httpOnly: true, path: "/" });
     res.status(HttpCode.OK).json({ logout: true });
   } catch (err) {
@@ -125,7 +122,6 @@ memberController.updateMember = async (req: ExtendedRequest, res: Response) => {
   try {
     console.log("updateMember");
     const input: MemberUpdateInput = req.body;
-    // rasm yo'li faqat yuklangan fayldan olinadi, body'dagi matn hisobga olinmaydi
     input.memberImage = req.file ? toUrlPath(req.file.path) : undefined;
 
     const result = await memberService.updateMember(req.member, input);
@@ -157,9 +153,6 @@ memberController.getTopUsers = async (req: Request, res: Response) => {
   }
 };
 
-/** Middlewares **/
-
-// token majburiy: bo'lmasa yoki yaroqsiz bo'lsa 401
 memberController.verifyAuth = async (
   req: ExtendedRequest,
   res: Response,
@@ -182,7 +175,6 @@ memberController.verifyAuth = async (
   }
 };
 
-// token ixtiyoriy: bor bo'lsa req.member to'ldiriladi, bo'lmasa ham davom etadi
 memberController.retrieveAuth = async (
   req: ExtendedRequest,
   res: Response,

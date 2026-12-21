@@ -20,7 +20,6 @@ export interface Order {
   memberId: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
-  /** aggregation orqali qo'shiladi */
   orderItems?: OrderItem[];
   productData?: Partial<Product>[];
 }

@@ -26,7 +26,6 @@ orderController.createOrder = async (req: ExtendedRequest, res: Response) => {
   }
 };
 
-// a'zo ko'radigan statuslar (DELETE - bekor qilingan, ro'yxatda chiqmaydi)
 const MY_ORDER_STATUSES = [
   OrderStatus.PAUSE,
   OrderStatus.PROCESS,
@@ -40,7 +39,6 @@ orderController.getMyOrders = async (req: ExtendedRequest, res: Response) => {
     if (!MY_ORDER_STATUSES.includes(orderStatus as OrderStatus))
       throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_QUERY);
 
-    // noto'g'ri yoki berilmagan qiymatlar o'rniga standart qiymat olinadi
     const pageNum = Math.floor(Number(page));
     const limitNum = Math.floor(Number(limit));
     const inquiry: OrderInquiry = {

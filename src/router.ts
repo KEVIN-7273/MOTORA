@@ -7,7 +7,6 @@ import orderController from "./controllers/order.controller";
 import vehicleController from "./controllers/vehicle.controller";
 import reviewController from "./controllers/review.controller";
 
-/** Member **/
 router.get("/member/store", memberController.getStore);
 router.post("/member/login", memberController.login);
 router.post("/member/signup", memberController.signup);
@@ -31,7 +30,6 @@ router.post(
 
 router.get("/member/top-users", memberController.getTopUsers);
 
-/** Product **/
 router.get("/product/all", productController.getProducts);
 router.get(
   "/product/:id",
@@ -39,10 +37,8 @@ router.get(
   productController.getProduct,
 );
 
-/** Vehicle **/
 router.get("/vehicle/all", vehicleController.getVehicles);
 
-/** Order **/
 router.post(
   "/order/create",
   memberController.verifyAuth,
@@ -59,7 +55,6 @@ router.post(
   orderController.updateOrder,
 );
 
-/** Review **/
 router.post(
   "/review/create",
   memberController.verifyAuth,

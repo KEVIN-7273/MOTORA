@@ -13,63 +13,53 @@ import cors from "cors";
 import Errors, { HttpCode, Message } from "./libs/Errors";
 
 const MongoDBStore = ConnectMongoDB(session);
-// DB: sessionlar MongoDB'dagi "sessions" kolleksiyasida saqlanadi
 const store = new MongoDBStore({
   uri: String(process.env.MONGO_URL),
   collection: "sessions",
 });
 
-/** 1-ENTRANCE **/
-
 const app = express();
 
-app.use(express.static(path.join(__dirname, "public"))); // public papkasini static folder qildik
-app.use("/uploads", express.static(path.join(__dirname, "../uploads"))); // yuklangan rasmlarni brauzerga ochish
-app.use(express.urlencoded({ extended: true })); // forma orqali kelgan datani o'qish
-app.use(express.json()); // REST API body'da kelgan JSON datani o'qish
-app.use(cors({ credentials: true, origin: CLIENT_URLS })); // faqat o'zimizning frontend cookie bilan so'rov yubora oladi
-app.use(cookieParser()); // so'rovdagi cookie'larni (accessToken) o'qish
-app.use(morgan(MORGAN_FORMAT)); // har bir so'rovni konsolga yozish
+app.use(express.static(path.join(__dirname, "public")));
+app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(cors({ credentials: true, origin: CLIENT_URLS }));
+app.use(cookieParser());
+app.use(morgan(MORGAN_FORMAT));
 
-/** 2-SESSIONS **/
 app.use(
   session({
     secret: String(process.env.SESSION_SECRET),
     cookie: {
-      maxAge: 1000 * 60 * 60 * 24 * 7, // 1 hafta
+      maxAge: 1000 * 60 * 60 * 24 * 7,
     },
     store: store,
-    resave: false, // o'zgarmagan sessionni qayta saqlamaydi
-    saveUninitialized: false, // bo'sh sessionni bazaga yozmaydi
+    resave: false,
+    saveUninitialized: false,
   }),
 );
 
 app.use(function (req, res, next) {
   const sessionInstance = req.session as T;
-  res.locals.member = sessionInstance.member; // EJS sahifalarda <%= member %> ishlatish uchun
+  res.locals.member = sessionInstance.member;
   next();
 });
 
-/** 3-VIEWS **/
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "ejs");
 
-/** 4-ROUTERS **/
-app.use("/admin", routerAdmin); // BSSR: EJS
-app.use("/", router); // SPA: React // Middleware Design Pattern => faqatgina "/" manzil bilan ishlamoqda
+app.use("/admin", routerAdmin);
+app.use("/", router);
 
-/** 5-ERRORS **/
-// hech bir router mos kelmadi - HTML "Cannot GET" o'rniga JSON
 app.use(function (req: Request, res: Response) {
   res
     .status(HttpCode.NOT_FOUND)
     .json({ code: HttpCode.NOT_FOUND, message: Message.NO_DATA_FOUND });
 });
 
-// controller'lardan tashqarida qolgan xatolar - mijozga stack trace yuborilmaydi
 app.use(function (err: any, req: Request, res: Response, next: NextFunction) {
   console.log("Error, app:", err);
-  // noto'g'ri JSON/forma body yoki multer (fayl yuklash) xatosi - mijoz so'rovi xato
   if (err?.type === "entity.parse.failed" || err?.name === "MulterError") {
     res
       .status(HttpCode.BAD_REQUEST)
@@ -81,4 +71,4 @@ app.use(function (err: any, req: Request, res: Response, next: NextFunction) {
   }
 });
 
-export default app; // module.exports = app
+export default app;

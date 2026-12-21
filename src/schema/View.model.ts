@@ -17,16 +17,16 @@ const viewSchema = new Schema<View>(
     },
 
     viewRefId: {
-      type: Schema.Types.ObjectId, // ko'rilgan narsa (hozircha product) id'si
+      type: Schema.Types.ObjectId,
       required: true,
     },
   },
-  { timestamps: true }, // createdAt, updatedAt
+  { timestamps: true },
 );
 
 viewSchema.index(
   { memberId: 1, viewRefId: 1, viewGroup: 1 },
-  { unique: true }, // bitta a'zo bitta productni faqat bir marta "ko'rgan" hisoblanadi
+  { unique: true },
 );
 
 export default mongoose.model<View>("View", viewSchema);

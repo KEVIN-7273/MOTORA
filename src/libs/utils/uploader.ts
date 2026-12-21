@@ -7,7 +7,7 @@ function getTargetImageStorage(address: string) {
   return multer.diskStorage({
     destination: function (req, file, cb) {
       const dir = `./uploads/${address}`;
-      fs.mkdirSync(dir, { recursive: true }); // papka bo'lmasa yaratadi
+      fs.mkdirSync(dir, { recursive: true });
       cb(null, dir);
     },
     filename: function (req, file, cb) {
@@ -18,14 +18,13 @@ function getTargetImageStorage(address: string) {
   });
 }
 
-// faqat rasm qabul qilinadi (SVG emas - ichida skript bo'lishi mumkin)
 const ALLOWED_IMAGES = [".jpg", ".jpeg", ".png", ".webp"];
 
 const imageFilter: multer.Options["fileFilter"] = (req, file, cb) => {
   const extension = path.extname(file.originalname).toLowerCase();
   const isImage =
     file.mimetype.startsWith("image/") && ALLOWED_IMAGES.includes(extension);
-  cb(null, isImage); // rasm bo'lmasa fayl saqlanmaydi, req.file bo'sh qoladi
+  cb(null, isImage);
 };
 
 const makeUploader = (address: string) => {
@@ -33,7 +32,6 @@ const makeUploader = (address: string) => {
   return multer({ storage: storage, fileFilter: imageFilter });
 };
 
-// Windows'da multer yo'lni "uploads\\members\\x.png" qilib beradi - URL uchun "/" ga almashtiriladi
 export const toUrlPath = (filePath: string) => filePath.replace(/\\/g, "/");
 
 export default makeUploader;

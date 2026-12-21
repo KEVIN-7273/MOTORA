@@ -11,7 +11,6 @@ class AuthService {
   }
 
   public async createToken(payload: Member): Promise<string> {
-    // JWT ichini har kim o'qiy oladi - parol maydoni tokenga yozilmaydi
     const { memberPassword, ...member } = payload;
 
     return new Promise((resolve, reject) => {
@@ -34,11 +33,9 @@ class AuthService {
   public async checkAuth(token: string): Promise<Member> {
     try {
       const result = jwt.verify(token, this.secretToken) as any;
-      // iat/exp - JWT'ning texnik maydonlari, member'ga kirmaydi
       const { iat, exp, ...member } = result;
       return member as Member;
     } catch (err) {
-      // soxta, buzilgan yoki muddati o'tgan token
       throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED);
     }
   }

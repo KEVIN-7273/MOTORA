@@ -7,7 +7,6 @@ $(function () {
     preview.removeClass("success");
   };
 
-  // Rasm tanlanganda turi tekshiriladi va darhol ko'rsatiladi
   $(".member-image").on("change", function () {
     const uploadFile = this.files[0];
     if (!uploadFile) return resetPreview();
@@ -15,7 +14,7 @@ $(function () {
     const validImageTypes = ["image/jpg", "image/jpeg", "image/png"];
     if (!validImageTypes.includes(uploadFile.type)) {
       alert("Please insert only jpeg, jpg and png!");
-      $(this).val(""); // noto'g'ri fayl maydondan olib tashlanadi
+      $(this).val("");
       return resetPreview();
     }
 
@@ -24,7 +23,6 @@ $(function () {
   });
 });
 
-// Forma serverga yuborilishidan oldin brauzerda tekshiriladi
 function validateSignupForm() {
   const memberNick = $(".member-nick").val().trim();
   const memberPhone = $(".member-phone").val().trim();

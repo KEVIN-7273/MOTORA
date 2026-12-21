@@ -1,7 +1,6 @@
 <%- include('includes/header') %>
 <script src="/js/products.js"></script>
 <%
-  // Mashinalarni brend bo'yicha guruhlash (forma va tahrirlash oynasi uchun)
   const vehicleGroups = {};
   vehicles.forEach((vehicle) => {
     (vehicleGroups[vehicle.vehicleBrand] = vehicleGroups[vehicle.vehicleBrand] || []).push(vehicle);
@@ -87,7 +86,6 @@
         Stock
         <input class="product-left-count" type="number" name="productLeftCount" min="0" step="1" placeholder="10" />
       </label>
-      <!-- yangi mahsulot darhol sotuvda (PROCESS) bo'lib yaratiladi -->
       <input class="product-status" type="hidden" name="productStatus" value="PROCESS" />
       <label class="field field-wide">
         Description

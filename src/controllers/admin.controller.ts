@@ -14,7 +14,6 @@ adminController.goHome = (req: Request, res: Response) => {
   try {
     console.log("goHome");
     res.render("home");
-    // send | json | redirect | end | render
   } catch (err) {
     console.log("Error, goHome:", err);
     res.redirect("/admin");
@@ -44,7 +43,7 @@ adminController.getLogin = (req: Request, res: Response) => {
 adminController.processSignup = async (req: AdminRequest, res: Response) => {
   try {
     console.log("processSignup");
-    const file = req.file; // multer yuklagan rasm
+    const file = req.file;
     if (!file) throw new Errors(HttpCode.BAD_REQUEST, Message.NO_IMAGE);
 
     const newMember: MemberInput = req.body;
@@ -53,8 +52,8 @@ adminController.processSignup = async (req: AdminRequest, res: Response) => {
 
     const result = await memberService.processSignup(newMember);
 
-    req.session.member = result; // admin sessionga yoziladi
-    req.session.save(function () { // DB: session "sessions" kolleksiyasiga yoziladi
+    req.session.member = result;
+    req.session.save(function () {
       res.redirect("/admin/product/all");
     });
   } catch (err) {
@@ -75,8 +74,8 @@ adminController.processLogin = async (req: AdminRequest, res: Response) => {
 
     const result = await memberService.processLogin(input);
 
-    req.session.member = result; // admin sessionga yoziladi
-    req.session.save(function () { // DB: session "sessions" kolleksiyasiga yoziladi
+    req.session.member = result;
+    req.session.save(function () {
       res.redirect("/admin/product/all");
     });
   } catch (err) {
@@ -93,7 +92,7 @@ adminController.processLogin = async (req: AdminRequest, res: Response) => {
 adminController.logout = async (req: AdminRequest, res: Response) => {
   try {
     console.log("logout");
-    req.session.destroy(function () { // DB: session "sessions" kolleksiyasidan o'chiriladi
+    req.session.destroy(function () {
       res.redirect("/admin");
     });
   } catch (err) {
@@ -134,7 +133,6 @@ adminController.checkAuthSession = async (req: AdminRequest, res: Response) => {
     const message = req.session?.member
       ? `Hi, ${req.session.member.memberNick}`
       : Message.NOT_AUTHENTICATED;
-    // JSON.stringify: matnni <script> ichiga xavfsiz qo'yish uchun (XSS himoyasi)
     const text = JSON.stringify(message).replace(/</g, "\\u003c");
     res.send(`<script>alert(${text})</script>`);
   } catch (err) {
@@ -149,7 +147,6 @@ adminController.checkAdminExists = async (
   next: NextFunction,
 ) => {
   try {
-    // login qilinmagan bo'lsa, admin bor-yo'qligi tekshiriladi (Signup menyusini yashirish uchun)
     res.locals.adminExists = req.session?.member
       ? true
       : await memberService.hasAdmin();

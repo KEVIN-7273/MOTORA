@@ -14,8 +14,6 @@ const vehicleService = new VehicleService();
 
 const productController: T = {};
 
-/** SPA */
-
 const PRODUCT_ORDERS = [
   "createdAt",
   "productPrice",
@@ -29,7 +27,6 @@ productController.getProducts = async (req: Request, res: Response) => {
     const { page, limit, order, productCategory, search, vehicleId } =
       req.query;
 
-    // noto'g'ri yoki berilmagan qiymatlar o'rniga standart qiymat olinadi
     const pageNum = Math.floor(Number(page));
     const limitNum = Math.floor(Number(limit));
     const inquiry: ProductInquiry = {
@@ -79,7 +76,7 @@ productController.getProduct = async (req: ExtendedRequest, res: Response) => {
   try {
     console.log("getProduct");
     const id = String(req.params.id);
-    const memberId = req.member?._id ?? null; // retrieveAuth: login qilmagan bo'lsa null
+    const memberId = req.member?._id ?? null;
 
     const result = await productService.getProduct(memberId, id);
 
@@ -94,13 +91,11 @@ productController.getProduct = async (req: ExtendedRequest, res: Response) => {
   }
 };
 
-/** SSR */
-
 productController.getAllProducts = async (req: Request, res: Response) => {
   try {
     console.log("getAllProducts");
     const data = await productService.getAllProducts();
-    const vehicles = await vehicleService.getAllVehicles(); // forma uchun mashinalar ro'yxati
+    const vehicles = await vehicleService.getAllVehicles();
     res.render("products", { products: data, vehicles: vehicles });
   } catch (err) {
     console.log("Error, getAllProducts:", err);

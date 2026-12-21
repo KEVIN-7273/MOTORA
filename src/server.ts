@@ -3,11 +3,8 @@ dotenv.config();
 import mongoose from "mongoose";
 import app from "./app";
 
-// CLUSTER => DATABASE => COLLECTION => DOCUMENT
-
 mongoose.set("strictQuery", false);
 
-// DB: .env dagi MONGO_URL orqali MongoDB (motora bazasi) ga ulanadi
 mongoose
   .connect(process.env.MONGO_URL as string, {})
   .then((data) => {

@@ -14,10 +14,7 @@ class VehicleService {
     this.vehicleModel = VehicleModel;
   }
 
-  /** SPA */
-
   public async getVehicles(): Promise<Vehicle[]> {
-    // DB: mashina tanlagichi uchun barcha mashinalar (faqat brand, model, yil) olinadi
     const result = await this.vehicleModel
       .find({}, { vehicleBrand: 1, vehicleModel: 1, vehicleYear: 1 })
       .sort({ vehicleBrand: 1, vehicleModel: 1, vehicleYear: -1 })
@@ -27,10 +24,7 @@ class VehicleService {
     return result as Vehicle[];
   }
 
-  /** SSR */
-
   public async getAllVehicles(): Promise<Vehicle[]> {
-    // DB: barcha mashinalar olinadi, brand -> model -> yil bo'yicha tartiblanadi
     const result = await this.vehicleModel
       .find()
       .sort({ vehicleBrand: 1, vehicleModel: 1, vehicleYear: -1 })
@@ -42,7 +36,6 @@ class VehicleService {
 
   public async createNewVehicle(input: VehicleInput): Promise<Vehicle> {
     try {
-      // DB: vehicles kolleksiyasiga yangi mashina yoziladi (takrorlansa unique index xato beradi)
       const result = await this.vehicleModel.create(input);
       return result.toJSON() as Vehicle;
     } catch (err) {
@@ -57,7 +50,6 @@ class VehicleService {
   ): Promise<Vehicle> {
     let result;
     try {
-      // DB: id bo'yicha mashina topilib, faqat brand/model/yil yangilanadi (qoidalar tekshiriladi)
       result = await this.vehicleModel
         .findOneAndUpdate(
           { _id: shapeIntoMongooseObjectId(id) },

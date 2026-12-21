@@ -1,5 +1,4 @@
 $(function () {
-  // "+ Add product" formani ochadi, "Cancel" yopadi
   $("#process-btn").on("click", () => {
     $("#product-form").slideDown(400);
     $("#process-btn").hide();
@@ -10,7 +9,6 @@ $(function () {
     $("#process-btn").show();
   });
 
-  // Mashina tanlash: qidiruv va tanlanganlar soni (forma va oynada bir xil ishlaydi)
   const updateCount = (field) => {
     const count = field.find(".vehicle-check:checked").length;
     field
@@ -33,7 +31,6 @@ $(function () {
     updateCount($(this).closest(".vehicle-field"));
   });
 
-  // Jadvaldagi mashina belgilari (text() - HTML sifatida emas, xavfsiz)
   const renderChips = (cell, labels) => {
     const chips = cell.find(".vchips").empty();
     if (!labels.length) {
@@ -47,7 +44,6 @@ $(function () {
     }
   };
 
-  // Jadvaldagi "Edit": shu mahsulotning mashinalarini oynada tahrirlash
   const dialog = $("#vehicle-dialog");
   let editingButton = null;
 
@@ -84,13 +80,12 @@ $(function () {
       renderChips(editingButton.closest(".vehicle-cell"), labels);
       dialog.get(0).close();
     } catch (err) {
-      alert("Product update failed!"); // jadvalda eski holat qoladi
+      alert("Product update failed!");
     } finally {
       saveBtn.prop("disabled", false);
     }
   });
 
-  // Jadvaldagi status: eski qiymat eslab qolinadi (xato bo'lsa qaytarish uchun)
   $(".status-select").each(function () {
     $(this).data("prev", $(this).val());
   });
@@ -123,14 +118,13 @@ $(function () {
       setTimeout(() => select.removeClass("saved"), 700);
     } catch (err) {
       alert("Product update failed!");
-      select.val(prev); // ekranda bazadagi haqiqiy qiymat qoladi
+      select.val(prev);
     } finally {
       select.prop("disabled", false).removeClass("saving").blur();
     }
   });
 });
 
-// Forma serverga yuborilishidan oldin tekshiriladi
 function validateForm() {
   const form = $("#product-form");
   const required = [
@@ -156,7 +150,6 @@ function validateForm() {
   return true;
 }
 
-// Tanlangan rasm turi tekshiriladi va o'z joyida ko'rsatiladi
 function previewFileHandler(input, order) {
   const file = input.files[0];
   const slot = $(input).closest(".img-slot");

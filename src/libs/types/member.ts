@@ -55,6 +55,6 @@ export interface ExtendedRequest extends Request {
 export interface AdminRequest extends Request {
   member: Member;
   session: Session & { member: Member };
-  file: Express.Multer.File; // .single() yuklagan rasm
-  files: Express.Multer.File[]; // .array() yuklagan rasmlar
+  file: Express.Multer.File;
+  files: Express.Multer.File[];
 }

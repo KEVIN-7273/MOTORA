@@ -9,7 +9,6 @@ routerAdmin.use(adminController.checkAdminExists);
 
 routerAdmin.get("/", adminController.goHome);
 
-/* Admin */
 routerAdmin
   .get("/login", adminController.getLogin)
   .post("/login", adminController.processLogin);
@@ -25,7 +24,6 @@ routerAdmin
 routerAdmin.get("/logout", adminController.logout);
 routerAdmin.get("/check-me", adminController.checkAuthSession);
 
-/* Product */
 routerAdmin.get(
   "/product/all",
   adminController.verifyAdmin,
@@ -43,7 +41,6 @@ routerAdmin.post(
   productController.updateChosenProduct,
 );
 
-/* Vehicle */
 routerAdmin.get(
   "/vehicle/all",
   adminController.verifyAdmin,
@@ -60,7 +57,6 @@ routerAdmin.post(
   vehicleController.updateChosenVehicle,
 );
 
-/* User */
 routerAdmin.get(
   "/user/all",
   adminController.verifyAdmin,

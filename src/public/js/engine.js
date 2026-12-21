@@ -5,7 +5,6 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 const box = document.getElementById("engine");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-/* ===== Sahna, kamera, yorug'lik ===== */
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -48,7 +47,6 @@ ground.position.y = -1.25;
 ground.receiveShadow = true;
 scene.add(ground);
 
-/* ===== Materiallar (och ranglar) ===== */
 const steel = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.55, roughness: 0.3 });
 const darkSteel = new THREE.MeshStandardMaterial({ color: 0xbfcbd7, metalness: 0.5, roughness: 0.35 });
 const accent = new THREE.MeshStandardMaterial({ color: 0x1f6fb2, metalness: 0.5, roughness: 0.3 });
@@ -69,18 +67,16 @@ const shadowy = (mesh) => {
   return mesh;
 };
 
-/* ===== O'lchamlar ===== */
-const CYL = 4; // silindrlar soni
-const GAP = 1.1; // silindrlar orasidagi masofa
-const R = 0.42; // tirsak radiusi (krivoship)
-const L = 1.45; // shatun uzunligi
-const BORE = 0.4; // porshen radiusi
-const POWER_AT = [0, 540, 180, 360].map((d) => THREE.MathUtils.degToRad(d)); // 1-3-4-2 tartibi
+const CYL = 4;
+const GAP = 1.1;
+const R = 0.42;
+const L = 1.45;
+const BORE = 0.4;
+const POWER_AT = [0, 540, 180, 360].map((d) => THREE.MathUtils.degToRad(d));
 const xOf = (i) => (i - (CYL - 1) / 2) * GAP;
 const engine = new THREE.Group();
 scene.add(engine);
 
-/* ===== Blok va golovka (shaffof) ===== */
 const addGlassBox = (w, h, d, y) => {
   const geo = new THREE.BoxGeometry(w, h, d);
   const mesh = new THREE.Mesh(geo, glass);
@@ -89,8 +85,8 @@ const addGlassBox = (w, h, d, y) => {
   edges.position.y = y;
   engine.add(mesh, edges);
 };
-addGlassBox(CYL * GAP + 0.3, 1.55, 1.2, 1.62); // blok
-addGlassBox(CYL * GAP + 0.3, 0.42, 1.2, 2.62); // golovka
+addGlassBox(CYL * GAP + 0.3, 1.55, 1.2, 1.62);
+addGlassBox(CYL * GAP + 0.3, 0.42, 1.2, 2.62);
 
 const sleeveGeo = new THREE.CylinderGeometry(BORE + 0.03, BORE + 0.03, 1.5, 48, 1, true);
 for (let i = 0; i < CYL; i++) {
@@ -101,7 +97,6 @@ for (let i = 0; i < CYL; i++) {
   engine.add(sleeve, ring);
 }
 
-/* ===== Tirsakli val ===== */
 const crank = new THREE.Group();
 engine.add(crank);
 const journal = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, CYL * GAP + 1.2, 32), steel));
@@ -131,7 +126,6 @@ for (let i = 0; i < CYL; i++) {
   cheeks.push(g);
 }
 
-// Maxovik va shkiv
 const flywheel = new THREE.Group();
 const disc = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.16, 64), accent));
 disc.rotation.z = Math.PI / 2;
@@ -155,7 +149,6 @@ pulley.add(pDisc, pMark);
 pulley.position.x = (CYL * GAP) / 2 + 0.5;
 engine.add(pulley);
 
-/* ===== Porshen, shatun, klapan, uchqun ===== */
 const pistonGeo = new THREE.CylinderGeometry(BORE, BORE, 0.46, 48);
 const ringGeo = new THREE.TorusGeometry(BORE + 0.002, 0.012, 8, 48);
 const rodGeo = new THREE.CylinderGeometry(0.06, 0.09, L, 16);
@@ -199,7 +192,6 @@ for (let i = 0; i < CYL; i++) {
   parts.push({ piston, rod, bigEnd, valves, flame, spark });
 }
 
-/* ===== Mexanika: porshen holati ===== */
 const up = new THREE.Vector3(0, 1, 0);
 const pinPos = new THREE.Vector3();
 const wristPos = new THREE.Vector3();
@@ -207,7 +199,7 @@ const dir = new THREE.Vector3();
 const TWO_PI = Math.PI * 2;
 const FOUR_PI = Math.PI * 4;
 const lift = (phase, from) => {
-  const t = (phase - from) / Math.PI; // 0..1 ichida ochiq
+  const t = (phase - from) / Math.PI;
   return t > 0 && t < 1 ? Math.sin(t * Math.PI) * 0.12 : 0;
 };
 
@@ -233,10 +225,9 @@ function pose(theta) {
     dir.copy(wristPos).sub(pinPos).normalize();
     p.rod.quaternion.setFromUnitVectors(up, dir);
 
-    // 4 taktli sikl: 0 yonish, 180 chiqarish, 360 so'rish, 540 siqish
     const phase = ((a % FOUR_PI) + FOUR_PI) % FOUR_PI;
-    p.valves[0].position.y = 2.42 - lift(phase, Math.PI * 2); // so'rish klapani
-    p.valves[1].position.y = 2.42 - lift(phase, Math.PI); // chiqarish klapani
+    p.valves[0].position.y = 2.42 - lift(phase, Math.PI * 2);
+    p.valves[1].position.y = 2.42 - lift(phase, Math.PI);
 
     const top = 2.41;
     const pistonTop = yWrist + 0.37;
@@ -248,7 +239,6 @@ function pose(theta) {
   }
 }
 
-/* ===== O'lcham va animatsiya ===== */
 function resize() {
   const w = box.clientWidth;
   const h = box.clientHeight;
@@ -259,7 +249,7 @@ function resize() {
 new ResizeObserver(resize).observe(box);
 resize();
 
-const RPM = 55; // ko'rinish uchun sekinlashtirilgan
+const RPM = 55;
 let theta = 0.6;
 let last = performance.now();
 function frame(now) {

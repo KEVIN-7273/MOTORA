@@ -42,7 +42,6 @@ class ReviewService {
     const productObjectId = shapeIntoMongooseObjectId(productId);
     await this.memberService.checkActiveMember(memberId);
 
-    // DB: product mavjud va o'chirilmaganligi tekshiriladi
     const product = await ProductModel.exists({
       _id: productObjectId,
       productStatus: { $ne: ProductStatus.DELETE },
@@ -53,7 +52,6 @@ class ReviewService {
 
     let review;
     try {
-      // DB: reviews kolleksiyasiga sharh yoziladi (a'zo + product unique)
       review = await this.reviewModel.create({
         reviewRating: reviewRating,
         reviewContent: reviewContent,
@@ -67,7 +65,6 @@ class ReviewService {
       throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
     }
 
-    // DB: productning o'rtacha bahosi va sharhlar soni bitta atomik so'rovda yangilanadi
     await ProductModel.updateOne({ _id: productObjectId }, [
       {
         $set: {
@@ -91,7 +88,6 @@ class ReviewService {
   }
 
   public async getReviews(inquiry: ReviewInquiry): Promise<Review[]> {
-    // DB: productning sharhlari muallifning nick va rasmi bilan, yangisi birinchi olinadi
     const result = await this.reviewModel
       .aggregate([
         { $match: { productId: shapeIntoMongooseObjectId(inquiry.productId) } },
@@ -104,7 +100,7 @@ class ReviewService {
             let: { memberId: "$memberId" },
             pipeline: [
               { $match: { $expr: { $eq: ["$_id", "$$memberId"] } } },
-              { $project: { _id: 0, memberNick: 1, memberImage: 1 } }, // telefon va boshqalar chiqmaydi
+              { $project: { _id: 0, memberNick: 1, memberImage: 1 } },
             ],
             as: "memberData",
           },
@@ -116,12 +112,10 @@ class ReviewService {
     return result;
   }
 
-  // sharh faqat productni qabul qilgan (FINISH buyurtma) a'zodan
   private async checkPurchased(
     memberId: mongoose.Types.ObjectId,
     productId: mongoose.Types.ObjectId,
   ): Promise<void> {
-    // DB: a'zoning yakunlangan (FINISH) buyurtmalari olinadi
     const orders = await OrderModel.find(
       { memberId: memberId, orderStatus: OrderStatus.FINISH },
       { _id: 1 },
@@ -129,7 +123,6 @@ class ReviewService {
       .lean()
       .exec();
 
-    // DB: shu buyurtmalardan birida bu product borligi tekshiriladi
     const purchased =
       orders.length > 0 &&
       (await OrderItemModel.exists({

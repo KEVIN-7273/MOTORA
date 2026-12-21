@@ -14,7 +14,7 @@ const orderItemSchema = new Schema<OrderItem>(
     },
 
     itemPrice: {
-      type: Number, // buyurtma paytidagi narx (keyin product narxi o'zgarsa ham saqlanadi)
+      type: Number,
       required: true,
       min: 0,
     },
@@ -31,10 +31,9 @@ const orderItemSchema = new Schema<OrderItem>(
       ref: "Product",
     },
   },
-  { timestamps: true, collection: "orderItems" }, // createdAt, updatedAt
+  { timestamps: true, collection: "orderItems" },
 );
 
-// bitta buyurtmaning itemlarini tez olish uchun
 orderItemSchema.index({ orderId: 1 });
 
 export default mongoose.model<OrderItem>("OrderItem", orderItemSchema);

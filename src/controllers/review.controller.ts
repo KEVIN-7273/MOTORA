@@ -33,7 +33,6 @@ reviewController.getReviews = async (req: Request, res: Response) => {
     if (typeof productId !== "string" || !/^[0-9a-fA-F]{24}$/.test(productId))
       throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_QUERY);
 
-    // noto'g'ri yoki berilmagan qiymatlar o'rniga standart qiymat olinadi
     const pageNum = Math.floor(Number(page));
     const limitNum = Math.floor(Number(limit));
     const inquiry: ReviewInquiry = {

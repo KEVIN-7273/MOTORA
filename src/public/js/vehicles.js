@@ -6,7 +6,6 @@ const isValidYear = (value) => {
   return Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR;
 };
 
-// Qo'shish formasi serverga yuborilishidan oldin tekshiriladi
 function validateVehicleForm(form) {
   const brand = $(form).find(".vehicle-brand").val().trim();
   const model = $(form).find(".vehicle-model").val().trim();
@@ -33,13 +32,11 @@ $(function () {
     row.find(".save-btn, .cancel-btn").prop("hidden", !editing);
   };
 
-  // Jadvaldagi qiymatlarni ko'rsatadi (text() - HTML sifatida emas, xavfsiz)
   const showValues = (row, values) => {
     fields.forEach((field) => cell(row, field).text(values[field]));
     setEditing(row, false);
   };
 
-  // Edit: qator o'z joyida inputlarga aylanadi
   $(".edit-btn").on("click", function () {
     const row = $(this).closest(".vehicle-row");
     const values = {};
@@ -88,7 +85,7 @@ $(function () {
       setTimeout(() => row.removeClass("saved"), 700);
     } catch (err) {
       alert("Vehicle update failed!");
-      showValues(row, row.data("original")); // bazadagi haqiqiy qiymat qaytadi
+      showValues(row, row.data("original"));
     } finally {
       row.removeClass("saving");
     }

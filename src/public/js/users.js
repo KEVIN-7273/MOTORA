@@ -1,5 +1,4 @@
 $(function () {
-  // Har bir foydalanuvchining joriy statusi eslab qolinadi (xato bo'lsa qaytarish uchun)
   $(".member-status").each(function () {
     $(this).data("prev", $(this).val());
   });
@@ -35,7 +34,7 @@ $(function () {
       setTimeout(() => select.removeClass("saved"), 700);
     } catch (err) {
       alert("User update failed!");
-      select.val(prev); // ekranda bazadagi haqiqiy qiymat qoladi
+      select.val(prev);
     } finally {
       select.prop("disabled", false).removeClass("saving").blur();
     }

@@ -11,7 +11,7 @@ const orderSchema = new Schema<Order>(
     },
 
     orderDelivery: {
-      type: Number, // yetkazib berish narxi
+      type: Number,
       required: true,
       min: 0,
     },
@@ -28,10 +28,9 @@ const orderSchema = new Schema<Order>(
       ref: "Member",
     },
   },
-  { timestamps: true, collection: "orders" }, // createdAt, updatedAt
+  { timestamps: true, collection: "orders" },
 );
 
-// a'zoning buyurtmalarini status bo'yicha, yangisi birinchi qilib tez olish uchun
 orderSchema.index({ memberId: 1, orderStatus: 1, createdAt: -1 });
 
 export default mongoose.model<Order>("Order", orderSchema);

@@ -9,10 +9,8 @@ class ViewService {
     this.viewModel = ViewModel;
   }
 
-  // true - birinchi ko'rish (yozildi), false - oldin ko'rgan (unique index rad etdi)
   public async insertMemberView(input: ViewInput): Promise<boolean> {
     try {
-      // DB: views kolleksiyasiga yangi view yoziladi (a'zo + product + guruh unique)
       await this.viewModel.create(input);
       return true;
     } catch (err: any) {
